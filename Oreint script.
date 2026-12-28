@@ -1,6 +1,7 @@
 -- Orient, part 1 of 2. Execute each part on its own, in either order.
+do
 local env = (getgenv and getgenv()) or shared
-env.OrientPart1 = [====[
+env.OrientV9Part1 = [====[
 print("[Orient] starting")
 local Players = game:GetService("Players")
 local RunService = game:GetService("RunService")
@@ -564,11 +565,10 @@ local function say(text)
 	end)
 end
 
-if not env.OrientPart2 then
+if not env.OrientV9Part2 then
 	say("Part 1 ready. Now execute part 2.")
-	return
-end
-local source = env.OrientPart1 .. env.OrientPart2
+else
+local source = env.OrientV9Part1 .. env.OrientV9Part2
 -- Keeps the joined script on disk so auto execute can use it.
 pcall(function()
 	if not isfolder("Orient") then makefolder("Orient") end
@@ -577,13 +577,15 @@ end)
 local run, problem = loadstring(source)
 if not run then
 	say("Could not join the parts, copy them again. " .. tostring(problem))
-	return
+else
+	run()
 end
-run()
-
+end
+end
 -- Orient, part 2 of 2. Execute each part on its own, in either order.
+do
 local env = (getgenv and getgenv()) or shared
-env.OrientPart2 = [====[
+env.OrientV9Part2 = [====[
 
 local circle = new("Frame", { AnchorPoint = Vector2.new(0.5, 0.5), Position = UDim2.fromScale(0.5, 0.5), BackgroundTransparency = 1, Visible = false }, gui)
 new("UICorner", { CornerRadius = UDim.new(1, 0) }, circle)
@@ -1506,11 +1508,10 @@ local function say(text)
 	end)
 end
 
-if not env.OrientPart1 then
+if not env.OrientV9Part1 then
 	say("Part 2 ready. Now execute part 1.")
-	return
-end
-local source = env.OrientPart1 .. env.OrientPart2
+else
+local source = env.OrientV9Part1 .. env.OrientV9Part2
 -- Keeps the joined script on disk so auto execute can use it.
 pcall(function()
 	if not isfolder("Orient") then makefolder("Orient") end
@@ -1519,6 +1520,8 @@ end)
 local run, problem = loadstring(source)
 if not run then
 	say("Could not join the parts, copy them again. " .. tostring(problem))
-	return
+else
+	run()
 end
-run()
+end
+end
