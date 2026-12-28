@@ -1,7 +1,7 @@
 -- Orient, part 1 of 2. Execute each part on its own, in either order.
 do
 local env = (getgenv and getgenv()) or shared
-env.OrientV11Part1 = [====[
+env.OrientV12Part1 = [====[
 print("[Orient] starting")
 if not game:IsLoaded() then game.Loaded:Wait() end
 local Players = game:GetService("Players")
@@ -675,10 +675,10 @@ local function say(text)
 	end)
 end
 
-if not env.OrientV11Part2 then
+if not env.OrientV12Part2 then
 	say("Part 1 ready. Now execute part 2.")
 else
-local source = env.OrientV11Part1 .. env.OrientV11Part2
+local source = env.OrientV12Part1 .. env.OrientV12Part2
 -- Keeps the joined script on disk so auto execute can use it.
 pcall(function()
 	if not isfolder("Orient") then makefolder("Orient") end
@@ -695,7 +695,7 @@ end
 -- Orient, part 2 of 2. Execute each part on its own, in either order.
 do
 local env = (getgenv and getgenv()) or shared
-env.OrientV11Part2 = [====[
+env.OrientV12Part2 = [====[
 end
 
 addTab("Places")
@@ -1626,7 +1626,7 @@ end
 
 -- WHAT'S NEW
 do
-	local VERSION = "2.0"
+	local VERSION = "2.1"
 	local NEWS = table.concat({
 		"- Animation packs: Move tab, bottom",
 		"- Round shortcut buttons you can drag (Misc tab)",
@@ -1640,9 +1640,9 @@ do
 		popup = new("Frame", { AnchorPoint = Vector2.new(0.5, 0.5), Position = UDim2.fromScale(0.5, 0.6), Size = UDim2.fromOffset(320, 210), BackgroundColor3 = BG, Active = true, ZIndex = 30 }, gui)
 		round(popup, 14)
 		new("UIStroke", { Color = ACCENT, Thickness = 2 }, popup)
-		new("TextLabel", { Position = UDim2.fromOffset(14, 10), Size = UDim2.new(1, -28, 0, 24), BackgroundTransparency = 1, Font = Enum.Font.GothamBold, TextSize = 17, TextColor3 = ACCENT, TextXAlignment = Enum.TextXAlignment.Left, Text = "What's new in " .. VERSION }, popup)
-		new("TextLabel", { Position = UDim2.fromOffset(14, 42), Size = UDim2.new(1, -28, 1, -96), BackgroundTransparency = 1, Font = Enum.Font.Gotham, TextSize = 13, TextColor3 = TEXT, TextWrapped = true, TextXAlignment = Enum.TextXAlignment.Left, TextYAlignment = Enum.TextYAlignment.Top, Text = NEWS }, popup)
-		local ok = new("TextButton", { Position = UDim2.new(0, 14, 1, -46), Size = UDim2.new(1, -28, 0, 34), BackgroundColor3 = ACCENT, Font = Enum.Font.GothamBold, TextSize = 14, TextColor3 = TEXT, Text = "Got it" }, popup)
+		new("TextLabel", { Position = UDim2.fromOffset(14, 10), Size = UDim2.new(1, -28, 0, 24), ZIndex = 31, BackgroundTransparency = 1, Font = Enum.Font.GothamBold, TextSize = 17, TextColor3 = ACCENT, TextXAlignment = Enum.TextXAlignment.Left, Text = "What's new in " .. VERSION }, popup)
+		new("TextLabel", { Position = UDim2.fromOffset(14, 42), Size = UDim2.new(1, -28, 1, -96), ZIndex = 31, BackgroundTransparency = 1, Font = Enum.Font.Gotham, TextSize = 13, TextColor3 = TEXT, TextWrapped = true, TextXAlignment = Enum.TextXAlignment.Left, TextYAlignment = Enum.TextYAlignment.Top, Text = NEWS }, popup)
+		local ok = new("TextButton", { Position = UDim2.new(0, 14, 1, -46), Size = UDim2.new(1, -28, 0, 34), BackgroundColor3 = ACCENT, Font = Enum.Font.GothamBold, TextSize = 14, TextColor3 = TEXT, Text = "Got it", ZIndex = 31 }, popup)
 		round(ok)
 		tween(popup, { Position = UDim2.fromScale(0.5, 0.5) }, 0.4)
 		ok.Activated:Connect(function()
@@ -1666,7 +1666,7 @@ if type(settings.autoload) == "string" then
 	if data then apply(data) else warn("[Orient] autoload config is missing") end
 end
 end)()
-notify("Orient loaded")
+notify("Orient 2.1 loaded")
 print("[Orient] loaded")
 ]====]
 
@@ -1677,10 +1677,10 @@ local function say(text)
 	end)
 end
 
-if not env.OrientV11Part1 then
+if not env.OrientV12Part1 then
 	say("Part 2 ready. Now execute part 1.")
 else
-local source = env.OrientV11Part1 .. env.OrientV11Part2
+local source = env.OrientV12Part1 .. env.OrientV12Part2
 -- Keeps the joined script on disk so auto execute can use it.
 pcall(function()
 	if not isfolder("Orient") then makefolder("Orient") end
