@@ -1,7 +1,7 @@
 -- Orient, part 1 of 2. Execute each part on its own, in either order.
 do
 local env = (getgenv and getgenv()) or shared
-env.OrientV15Part1 = [====[
+env.OrientV16Part1 = [====[
 print("[Orient] starting")
 if not game:IsLoaded() then game.Loaded:Wait() end
 local Players = game:GetService("Players")
@@ -139,18 +139,30 @@ fit()
 connect(workspace.CurrentCamera:GetPropertyChangedSignal("ViewportSize"), fit)
 
 local home = window.Position
-local function hiddenPosition()
-	return UDim2.new(home.X.Scale, home.X.Offset, 1.6, 0)
+local opener, openerScale
+local function buttonCenter()
+	local p = opener and opener.Position or UDim2.new(0, 10, 0.35, 0)
+	return UDim2.new(p.X.Scale, p.X.Offset + 23, p.Y.Scale, p.Y.Offset + 23)
 end
-window.Position = hiddenPosition()
+window.Visible = false
 local function setOpen(value)
 	opened = value
 	if value then
-		scale.Scale = fitted * SIZES[sizeStep]
 		window.Visible = true
-		tween(window, { Position = home }, 0.4)
+		window.Position = buttonCenter()
+		window.BackgroundTransparency = 0.7
+		scale.Scale = fitted * 0.15
+		tween(window, { Position = home, BackgroundTransparency = 0.08 }, 0.45)
+		tween(scale, { Scale = fitted * SIZES[sizeStep] }, 0.45)
+		tween(openerScale, { Scale = 0 }, 0.25)
+		task.delay(0.25, function()
+			if opened then opener.Visible = false end
+		end)
 	else
-		tween(window, { Position = hiddenPosition() }, 0.3)
+		opener.Visible = true
+		tween(openerScale, { Scale = 1 }, 0.4)
+		tween(window, { Position = buttonCenter(), BackgroundTransparency = 0.7 }, 0.35)
+		tween(scale, { Scale = fitted * 0.1 }, 0.35)
 		task.delay(0.3, function()
 			if not opened then window.Visible = false end
 		end)
@@ -164,19 +176,15 @@ new("TextLabel", {
 	Font = Enum.Font.GothamBold, TextSize = 19, TextColor3 = TEXT, TextXAlignment = Enum.TextXAlignment.Left, Text = "RIENT",
 }, header)
 
-local opener = new("TextButton", {
+opener = new("TextButton", {
 	Position = UDim2.new(0, 10, 0.35, 0), Size = UDim2.fromOffset(46, 46), BackgroundColor3 = BG, Text = "",
 }, gui)
 round(opener, 23)
 local openerStroke = new("UIStroke", { Color = ACCENT, Thickness = 2.5, ApplyStrokeMode = Enum.ApplyStrokeMode.Border }, opener)
 TweenService:Create(openerStroke, TweenInfo.new(1.2, Enum.EasingStyle.Sine, Enum.EasingDirection.InOut, -1, true), { Transparency = 0.55 }):Play()
-local openerScale = new("UIScale", {}, opener)
+openerScale = new("UIScale", {}, opener)
 addLogo(opener, 34, UDim2.fromOffset(6, 6))
-connect(opener.Activated, function()
-	openerScale.Scale = 0.85
-	tween(openerScale, { Scale = 1 }, 0.3)
-	setOpen(not opened)
-end)
+connect(opener.Activated, function() setOpen(true) end)
 
 local tabBar = new("Frame", { Position = UDim2.fromOffset(104, 8), Size = UDim2.fromOffset(378, 32), BackgroundColor3 = CARD }, window)
 round(tabBar, 10)
@@ -199,31 +207,38 @@ end)
 connect(corner("X", 522, Color3.fromRGB(255, 90, 110)).Activated, function() setOpen(false) end)
 
 local tabs, tabCount = {}, 0
-local currentIndex = 0
-local function fadeIn(target)
-	local count = 0
-	for _, o in ipairs(target:GetDescendants()) do
-		if (o:IsA("TextButton") or o:IsA("TextBox")) and o:GetAttribute("Label") then
-			local goal = o:GetAttribute("Opacity") or o.BackgroundTransparency
-			o:SetAttribute("Opacity", goal)
-			o.BackgroundTransparency = 1
-			count = count + 1
-			task.delay(math.min(count, 12) * 0.025, function() tween(o, { BackgroundTransparency = goal }, 0.3) end)
-		end
-	end
-end
+local currentName, switchCount = nil, 0
 local function showTab(name)
+	local target = tabs[name]
+	if not target or name == currentName then return end
+	local previous = currentName and tabs[currentName]
+	currentName = name
+	switchCount = switchCount + 1
+	local ticket = switchCount
 	for n, t in pairs(tabs) do
-		t.page.Visible = n == name
-		if n == name then
-			local direction = t.index >= currentIndex and 1 or -1
-			currentIndex = t.index
-			tween(indicator, { Position = UDim2.fromOffset(2 + t.index * 42, 2) }, 0.35)
-			t.page.Position = UDim2.fromOffset(10 + 40 * direction, 52)
-			tween(t.page, { Position = UDim2.fromOffset(10, 52) }, 0.4)
-			fadeIn(t.page)
-		end
+		if n ~= name and t ~= previous then t.page.Visible = false end
 	end
+	target.page.Visible = true
+	local x = 2 + target.index * 42
+	if not previous then
+		indicator.Position = UDim2.fromOffset(x, 2)
+		target.page.Position = UDim2.fromOffset(10, 52)
+		return
+	end
+	local direction = target.index > previous.index and 1 or -1
+	target.page.Position = UDim2.fromOffset(10 + W * direction, 52)
+	tween(target.page, { Position = UDim2.fromOffset(10, 52) }, 0.45)
+	tween(previous.page, { Position = UDim2.fromOffset(10 - W * direction, 52) }, 0.45)
+	local from = 2 + previous.index * 42
+	tween(indicator, { Position = UDim2.fromOffset(math.min(from, x), 2), Size = UDim2.fromOffset(math.abs(x - from) + 40, 28) }, 0.16)
+	task.delay(0.14, function()
+		if ticket == switchCount then
+			tween(indicator, { Position = UDim2.fromOffset(x, 2), Size = UDim2.fromOffset(40, 28) }, 0.3)
+		end
+	end)
+	task.delay(0.45, function()
+		if ticket == switchCount then previous.page.Visible = false end
+	end)
 end
 
 local page
@@ -730,21 +745,6 @@ action("Spectate next player", function()
 	workspace.CurrentCamera.CameraSubject = others[watching].Character:FindFirstChildOfClass("Humanoid")
 	notify("Watching " .. others[watching].DisplayName)
 end)
-action("Stop spectating", function()
-	local _, h = body()
-	if h then workspace.CurrentCamera.CameraSubject = h end
-end)
-local fovValue = value("FOV", 100, 40, 120)
-local fov = toggle("Custom FOV", nil, function() restore(workspace.CurrentCamera, "FieldOfView") end)
-toggle("Far zoom", function() override(player, "CameraMaxZoomDistance", 2000) end, function() restore(player, "CameraMaxZoomDistance") end)
-toggle("First person", function() override(player, "CameraMode", Enum.CameraMode.LockFirstPerson) end, function() restore(player, "CameraMode") end)
-toggle("Camera through walls", function()
-	override(player, "DevCameraOcclusionMode", Enum.DevCameraOcclusionMode.Invisicam)
-end, function() restore(player, "DevCameraOcclusionMode") end)
-section("LIGHTING")
-local bright = toggle("Fullbright", nil, function()
-	for _, p in ipairs({ "Brightness", "Ambient", "OutdoorAmbient" }) do restore(Lighting, p) end
-end)
 ]====]
 
 local function say(text)
@@ -754,10 +754,10 @@ local function say(text)
 	end)
 end
 
-if not env.OrientV15Part2 then
+if not env.OrientV16Part2 then
 	say("Part 1 ready. Now execute part 2.")
 else
-local source = env.OrientV15Part1 .. env.OrientV15Part2
+local source = env.OrientV16Part1 .. env.OrientV16Part2
 -- Keeps the joined script on disk so auto execute can use it.
 pcall(function()
 	if not isfolder("Orient") then makefolder("Orient") end
@@ -774,7 +774,22 @@ end
 -- Orient, part 2 of 2. Execute each part on its own, in either order.
 do
 local env = (getgenv and getgenv()) or shared
-env.OrientV15Part2 = [====[
+env.OrientV16Part2 = [====[
+action("Stop spectating", function()
+	local _, h = body()
+	if h then workspace.CurrentCamera.CameraSubject = h end
+end)
+local fovValue = value("FOV", 100, 40, 120)
+local fov = toggle("Custom FOV", nil, function() restore(workspace.CurrentCamera, "FieldOfView") end)
+toggle("Far zoom", function() override(player, "CameraMaxZoomDistance", 2000) end, function() restore(player, "CameraMaxZoomDistance") end)
+toggle("First person", function() override(player, "CameraMode", Enum.CameraMode.LockFirstPerson) end, function() restore(player, "CameraMode") end)
+toggle("Camera through walls", function()
+	override(player, "DevCameraOcclusionMode", Enum.DevCameraOcclusionMode.Invisicam)
+end, function() restore(player, "DevCameraOcclusionMode") end)
+section("LIGHTING")
+local bright = toggle("Fullbright", nil, function()
+	for _, p in ipairs({ "Brightness", "Ambient", "OutdoorAmbient" }) do restore(Lighting, p) end
+end)
 toggle("No fog", function() override(Lighting, "FogEnd", 1e6) end, function() restore(Lighting, "FogEnd") end)
 toggle("No shadows", function() override(Lighting, "GlobalShadows", false) end, function() restore(Lighting, "GlobalShadows") end)
 toggle("Day", function() override(Lighting, "ClockTime", 14) end, function() restore(Lighting, "ClockTime") end)
@@ -1757,11 +1772,10 @@ end
 
 -- WHAT'S NEW
 do
-	local VERSION = "2.4"
+	local VERSION = "2.5"
 	local NEWS = table.concat({
-		"- Heavy weight adds 500,000 mass again and shows it",
-		"- Shortcut buttons start in the center, plus a button to bring them back",
-		"- Animation send test: Move tab, bottom",
+		"- The hub now grows out of the round button",
+		"- Tabs slide sideways with a stretching highlight",
 		"- Your saved configs are kept",
 	}, "\n")
 	local popup
@@ -1796,7 +1810,7 @@ if type(settings.autoload) == "string" then
 	if data then apply(data) else warn("[Orient] autoload config is missing") end
 end
 end)()
-notify("Orient 2.4 loaded")
+notify("Orient 2.5 loaded")
 print("[Orient] loaded")
 ]====]
 
@@ -1807,10 +1821,10 @@ local function say(text)
 	end)
 end
 
-if not env.OrientV15Part1 then
+if not env.OrientV16Part1 then
 	say("Part 2 ready. Now execute part 1.")
 else
-local source = env.OrientV15Part1 .. env.OrientV15Part2
+local source = env.OrientV16Part1 .. env.OrientV16Part2
 -- Keeps the joined script on disk so auto execute can use it.
 pcall(function()
 	if not isfolder("Orient") then makefolder("Orient") end
