@@ -1,7 +1,7 @@
 -- Orient, part 1 of 2. Execute each part on its own, in either order.
 do
 local env = (getgenv and getgenv()) or shared
-env.OrientV14Part1 = [====[
+env.OrientV15Part1 = [====[
 print("[Orient] starting")
 if not game:IsLoaded() then game.Loaded:Wait() end
 local Players = game:GetService("Players")
@@ -467,9 +467,18 @@ local noclip = toggle("Noclip", nil, function()
 end)
 local infinite = toggle("Infinite jump")
 do
-	-- Added mass and anchoring made contact with players violent, so this blocks the contact instead.
+	-- Mass comes from a large invisible part (density is capped at 100). Players pass through so it cannot fling you.
+	local TARGET_MASS, DENSITY = 500000, 100
+	local ballast
+	local readout = new("TextLabel", {
+		AnchorPoint = Vector2.new(0.5, 0), Position = UDim2.new(0.5, 0, 0, 8), Size = UDim2.fromOffset(150, 22), BackgroundColor3 = BG,
+		Font = Enum.Font.Code, TextSize = 13, TextColor3 = TEXT, Visible = false,
+	}, gui)
+	round(readout, 6)
 	local passThrough = {}
 	local function release()
+		if ballast then ballast:Destroy() ballast = nil end
+		readout.Visible = false
 		for part in pairs(passThrough) do part.CanCollide = true end
 		passThrough = {}
 	end
@@ -488,9 +497,24 @@ do
 		end
 	end)
 	connect(RunService.Heartbeat, function()
-		if not heavy.on or fly.on then return end
-		local _, h, r = body()
+		if not heavy.on then return end
+		local c, h, r = body()
 		if not h or not r then return end
+		if not ballast or ballast.Parent ~= c then
+			if ballast then ballast:Destroy() end
+			local side = (TARGET_MASS / DENSITY) ^ (1 / 3)
+			ballast = new("Part", { Name = "OrientWeight", Size = Vector3.new(side, side, side), Transparency = 1, Massless = false }, nil)
+			ballast.CanCollide = false
+			ballast.CanTouch = false
+			ballast.CanQuery = false
+			ballast.CustomPhysicalProperties = PhysicalProperties.new(DENSITY, 0.3, 0.5)
+			ballast.CFrame = r.CFrame
+			new("WeldConstraint", { Part0 = r, Part1 = ballast }, ballast)
+			ballast.Parent = c
+		end
+		readout.Visible = true
+		readout.Text = "Mass: " .. tostring(math.floor(r.AssemblyMass))
+		if fly.on then return end
 		if r.AssemblyAngularVelocity.Magnitude > 30 then r.AssemblyAngularVelocity = Vector3.new() end
 		-- Anything far faster than your own movement is a knock, so cancel it.
 		local v = r.AssemblyLinearVelocity
@@ -710,6 +734,17 @@ action("Stop spectating", function()
 	local _, h = body()
 	if h then workspace.CurrentCamera.CameraSubject = h end
 end)
+local fovValue = value("FOV", 100, 40, 120)
+local fov = toggle("Custom FOV", nil, function() restore(workspace.CurrentCamera, "FieldOfView") end)
+toggle("Far zoom", function() override(player, "CameraMaxZoomDistance", 2000) end, function() restore(player, "CameraMaxZoomDistance") end)
+toggle("First person", function() override(player, "CameraMode", Enum.CameraMode.LockFirstPerson) end, function() restore(player, "CameraMode") end)
+toggle("Camera through walls", function()
+	override(player, "DevCameraOcclusionMode", Enum.DevCameraOcclusionMode.Invisicam)
+end, function() restore(player, "DevCameraOcclusionMode") end)
+section("LIGHTING")
+local bright = toggle("Fullbright", nil, function()
+	for _, p in ipairs({ "Brightness", "Ambient", "OutdoorAmbient" }) do restore(Lighting, p) end
+end)
 ]====]
 
 local function say(text)
@@ -719,10 +754,10 @@ local function say(text)
 	end)
 end
 
-if not env.OrientV14Part2 then
+if not env.OrientV15Part2 then
 	say("Part 1 ready. Now execute part 2.")
 else
-local source = env.OrientV14Part1 .. env.OrientV14Part2
+local source = env.OrientV15Part1 .. env.OrientV15Part2
 -- Keeps the joined script on disk so auto execute can use it.
 pcall(function()
 	if not isfolder("Orient") then makefolder("Orient") end
@@ -739,18 +774,7 @@ end
 -- Orient, part 2 of 2. Execute each part on its own, in either order.
 do
 local env = (getgenv and getgenv()) or shared
-env.OrientV14Part2 = [====[
-local fovValue = value("FOV", 100, 40, 120)
-local fov = toggle("Custom FOV", nil, function() restore(workspace.CurrentCamera, "FieldOfView") end)
-toggle("Far zoom", function() override(player, "CameraMaxZoomDistance", 2000) end, function() restore(player, "CameraMaxZoomDistance") end)
-toggle("First person", function() override(player, "CameraMode", Enum.CameraMode.LockFirstPerson) end, function() restore(player, "CameraMode") end)
-toggle("Camera through walls", function()
-	override(player, "DevCameraOcclusionMode", Enum.DevCameraOcclusionMode.Invisicam)
-end, function() restore(player, "DevCameraOcclusionMode") end)
-section("LIGHTING")
-local bright = toggle("Fullbright", nil, function()
-	for _, p in ipairs({ "Brightness", "Ambient", "OutdoorAmbient" }) do restore(Lighting, p) end
-end)
+env.OrientV15Part2 = [====[
 toggle("No fog", function() override(Lighting, "FogEnd", 1e6) end, function() restore(Lighting, "FogEnd") end)
 toggle("No shadows", function() override(Lighting, "GlobalShadows", false) end, function() restore(Lighting, "GlobalShadows") end)
 toggle("Day", function() override(Lighting, "ClockTime", 14) end, function() restore(Lighting, "ClockTime") end)
@@ -1375,6 +1399,18 @@ for _, pack in ipairs(PACKS) do
 	end)
 end
 action("Normal animations", function() setPack(nil) end)
+action("Test if others see anims", function()
+	local _, h = body()
+	local animator = h and h:FindFirstChildOfClass("Animator")
+	if not animator then notify("No Animator in this game") return end
+	local animation = new("Animation", { AnimationId = "rbxassetid://656118852" }, nil)
+	local track = animator:LoadAnimation(animation)
+	track.Priority = Enum.AnimationPriority.Action
+	track.Looped = true
+	track:Play()
+	notify("Ninja run on the spot, 8s")
+	task.delay(8, function() track:Stop() animation:Destroy() end)
+end)
 local report
 action("Animation check", function()
 	notify("Start walking now (3 seconds)")
@@ -1573,7 +1609,21 @@ refresh()
 -- SHORTCUT BUTTONS: the player picks which toggles get an on-screen button.
 do
 	local MAX = 10
-	local positions = type(settings.positions) == "table" and settings.positions or {}
+	-- Offsets from the screen centre, so a saved button can never depend on screen size.
+	local positions = type(settings.centerPositions) == "table" and settings.centerPositions or {}
+	local function onScreen(x, y)
+		local view = workspace.CurrentCamera.ViewportSize
+		local limitX, limitY = math.max(view.X / 2 - 90, 0), math.max(view.Y / 2 - 90, 0)
+		return math.clamp(x, -limitX, limitX), math.clamp(y, -limitY, limitY)
+	end
+	local function place(b, x, y)
+		x, y = onScreen(x, y)
+		b.Position = UDim2.new(0.5, x, 0.5, y)
+		return x, y
+	end
+	local function defaultSpot(slot)
+		return { ((slot - 1) % 5 - 2) * 68, math.floor((slot - 1) / 5) * 68 }
+	end
 	local dragging
 	local chosen, shown, pickers, names = {}, {}, {}, {}
 	for name in pairs(savedToggles) do table.insert(names, name) end
@@ -1586,14 +1636,15 @@ do
 		chosen[name] = true
 		count = count + 1
 		local spot = positions[name]
-		if type(spot) ~= "table" then
-			spot = { 70 + ((count - 1) % 5) * 68, 100 + math.floor((count - 1) / 5) * 68 }
+		if type(spot) ~= "table" or type(spot[1]) ~= "number" or type(spot[2]) ~= "number" then
+			spot = defaultSpot(count)
 		end
 		local b = new("TextButton", {
-			Position = UDim2.fromOffset(spot[1], spot[2]), Size = UDim2.fromOffset(60, 60), BackgroundColor3 = BG, BackgroundTransparency = 0.15,
+			AnchorPoint = Vector2.new(0.5, 0.5), Size = UDim2.fromOffset(60, 60), BackgroundColor3 = BG, BackgroundTransparency = 0.15,
 			AutoButtonColor = false, Font = Enum.Font.GothamBold, TextSize = 10, TextWrapped = true, TextColor3 = TEXT, Text = name, ZIndex = 10,
 		}, gui)
 		b:SetAttribute("Shortcut", name)
+		place(b, spot[1], spot[2])
 		round(b, 30)
 		new("UIStroke", { Color = ACCENT, Thickness = 2, ApplyStrokeMode = Enum.ApplyStrokeMode.Border }, b)
 		local moved = false
@@ -1631,7 +1682,7 @@ do
 		local delta = input.Position - dragging.from
 		if delta.Magnitude > 8 then
 			dragging.mark()
-			dragging.button.Position = UDim2.fromOffset(dragging.start.X.Offset + delta.X, dragging.start.Y.Offset + delta.Y)
+			place(dragging.button, dragging.start.X.Offset + delta.X, dragging.start.Y.Offset + delta.Y)
 		end
 	end)
 	connect(UIS.InputEnded, function(input)
@@ -1639,7 +1690,7 @@ do
 		local p = dragging.button.Position
 		if type(p.X.Offset) == "number" then
 			positions[dragging.name] = { p.X.Offset, p.Y.Offset }
-			settings.positions = positions
+			settings.centerPositions = positions
 			writeJson(SETTINGS, settings)
 		end
 		dragging = nil
@@ -1648,6 +1699,25 @@ do
 	page = tabs.Misc.page
 	section("SHORTCUT BUTTONS (tap to add, drag buttons to move)")
 	page.Parent.LayoutOrder = -1
+	action("Bring shortcuts to center", function()
+		positions = {}
+		local slot = 0
+		for _, name in ipairs(names) do
+			if shown[name] then
+				slot = slot + 1
+				local spot = defaultSpot(slot)
+				place(shown[name].button, spot[1], spot[2])
+			end
+		end
+		settings.centerPositions = positions
+		writeJson(SETTINGS, settings)
+	end)
+	connect(workspace.CurrentCamera:GetPropertyChangedSignal("ViewportSize"), function()
+		for _, entry in pairs(shown) do
+			local p = entry.button.Position
+			place(entry.button, p.X.Offset, p.Y.Offset)
+		end
+	end)
 	action("Remove all shortcuts", function()
 		for _, name in ipairs(names) do hide(name) end
 		store()
@@ -1687,12 +1757,11 @@ end
 
 -- WHAT'S NEW
 do
-	local VERSION = "2.3"
+	local VERSION = "2.4"
 	local NEWS = table.concat({
-		"- Animation check button: Move tab, bottom",
-		"- Mage, Knight and Stylish animations",
-		"- Headless and Korblox in View (only you see them)",
-		"- Heavy weight no longer flings you: players pass through",
+		"- Heavy weight adds 500,000 mass again and shows it",
+		"- Shortcut buttons start in the center, plus a button to bring them back",
+		"- Animation send test: Move tab, bottom",
 		"- Your saved configs are kept",
 	}, "\n")
 	local popup
@@ -1727,7 +1796,7 @@ if type(settings.autoload) == "string" then
 	if data then apply(data) else warn("[Orient] autoload config is missing") end
 end
 end)()
-notify("Orient 2.3 loaded")
+notify("Orient 2.4 loaded")
 print("[Orient] loaded")
 ]====]
 
@@ -1738,10 +1807,10 @@ local function say(text)
 	end)
 end
 
-if not env.OrientV14Part1 then
+if not env.OrientV15Part1 then
 	say("Part 2 ready. Now execute part 1.")
 else
-local source = env.OrientV14Part1 .. env.OrientV14Part2
+local source = env.OrientV15Part1 .. env.OrientV15Part2
 -- Keeps the joined script on disk so auto execute can use it.
 pcall(function()
 	if not isfolder("Orient") then makefolder("Orient") end
