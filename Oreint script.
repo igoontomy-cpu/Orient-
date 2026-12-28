@@ -1,7 +1,7 @@
 -- Orient, part 1 of 2. Execute each part on its own, in either order.
 do
 local env = (getgenv and getgenv()) or shared
-env.OrientV12Part1 = [====[
+env.OrientV13Part1 = [====[
 print("[Orient] starting")
 if not game:IsLoaded() then game.Loaded:Wait() end
 local Players = game:GetService("Players")
@@ -467,54 +467,38 @@ local noclip = toggle("Noclip", nil, function()
 end)
 local infinite = toggle("Infinite jump")
 do
-	-- Density is capped at 100, so the mass comes from a large invisible part welded to the root.
-	local TARGET_MASS, DENSITY = 500000, 100
-	local ballast
-	local held = false
+	-- Added mass and anchoring made contact with players violent, so this blocks the contact instead.
+	local passThrough = {}
 	local function release()
-		if not held then return end
-		held = false
-		local _, _, r = body()
-		if r then r.Anchored = false end
+		for part in pairs(passThrough) do part.CanCollide = true end
+		passThrough = {}
 	end
-	local function remove()
-		release()
-		if ballast then ballast:Destroy() ballast = nil end
-	end
-	local heavy = toggle("Heavy weight", nil, remove)
-	connect(UIS.JumpRequest, release)
-	-- Mass alone does not stop other players pushing you, so the root is held while you stand still.
-	connect(RunService.Heartbeat, function()
+	local heavy = toggle("Heavy weight", nil, release)
+	connect(RunService.Stepped, function()
 		if not heavy.on then return end
-		local c, h, r = body()
-		if h and r then
-			if (freezeMe and freezeMe.on) or (freeCam and freeCam.on) then
-				-- Those features own the anchor now, so turning them off must unanchor.
-				if held and saved[r] then saved[r].Anchored = false end
-				held = false
-			elseif h.MoveDirection.Magnitude > 0 or h.Jump or fly.on or h.Sit then
-				release()
-			elseif not held and not r.Anchored and h.FloorMaterial ~= Enum.Material.Air then
-				r.AssemblyLinearVelocity = Vector3.new()
-				r.AssemblyAngularVelocity = Vector3.new()
-				r.Anchored = true
-				held = true
+		for _, p in ipairs(Players:GetPlayers()) do
+			if p ~= player and p.Character then
+				for _, part in ipairs(p.Character:GetDescendants()) do
+					if part:IsA("BasePart") and part.CanCollide then
+						part.CanCollide = false
+						passThrough[part] = true
+					end
+				end
 			end
 		end
-		if not r or (ballast and ballast.Parent == c) then return end
-		remove()
-		local side = (TARGET_MASS / DENSITY) ^ (1 / 3)
-		ballast = new("Part", {
-			Name = "OrientWeight", Size = Vector3.new(side, side, side), CFrame = r.CFrame,
-			Transparency = 1, CanCollide = false, CanTouch = false, CanQuery = false, Massless = false,
-			CustomPhysicalProperties = PhysicalProperties.new(DENSITY, 0.3, 0.5),
-		}, nil)
-		new("WeldConstraint", { Part0 = r, Part1 = ballast }, ballast)
-		ballast.Parent = c
-		local added = ballast
-		task.delay(0.5, function()
-			if added == ballast and r.Parent then notify("Weight now: " .. math.floor(r.AssemblyMass)) end
-		end)
+	end)
+	connect(RunService.Heartbeat, function()
+		if not heavy.on or fly.on then return end
+		local _, h, r = body()
+		if not h or not r then return end
+		if r.AssemblyAngularVelocity.Magnitude > 30 then r.AssemblyAngularVelocity = Vector3.new() end
+		-- Anything far faster than your own movement is a knock, so cancel it.
+		local v = r.AssemblyLinearVelocity
+		local side = math.max(150, h.WalkSpeed * 1.5)
+		local up = math.max(150, h.JumpPower * 1.5)
+		if Vector3.new(v.X, 0, v.Z).Magnitude > side or v.Y > up then
+			r.AssemblyLinearVelocity = Vector3.new(0, math.min(v.Y, 0), 0)
+		end
 	end)
 end
 local bhop = toggle("Auto hop")
@@ -666,36 +650,6 @@ connect(RunService.Heartbeat, function()
 		tool:Activate()
 	end
 end)
-]====]
-
-local function say(text)
-	print("[Orient] " .. text)
-	pcall(function()
-		game:GetService("StarterGui"):SetCore("SendNotification", { Title = "Orient", Text = text, Duration = 5 })
-	end)
-end
-
-if not env.OrientV12Part2 then
-	say("Part 1 ready. Now execute part 2.")
-else
-local source = env.OrientV12Part1 .. env.OrientV12Part2
--- Keeps the joined script on disk so auto execute can use it.
-pcall(function()
-	if not isfolder("Orient") then makefolder("Orient") end
-	writefile("Orient/OrientHub.lua", source)
-end)
-local run, problem = loadstring(source)
-if not run then
-	say("Could not join the parts, copy them again. " .. tostring(problem))
-else
-	run()
-end
-end
-end
--- Orient, part 2 of 2. Execute each part on its own, in either order.
-do
-local env = (getgenv and getgenv()) or shared
-env.OrientV12Part2 = [====[
 end
 
 addTab("Places")
@@ -741,6 +695,36 @@ local shiftLock = toggle("Shift lock", nil, function()
 	local _, h = body()
 	if h then restore(h, "AutoRotate") restore(h, "CameraOffset") end
 end)
+]====]
+
+local function say(text)
+	print("[Orient] " .. text)
+	pcall(function()
+		game:GetService("StarterGui"):SetCore("SendNotification", { Title = "Orient", Text = text, Duration = 5 })
+	end)
+end
+
+if not env.OrientV13Part2 then
+	say("Part 1 ready. Now execute part 2.")
+else
+local source = env.OrientV13Part1 .. env.OrientV13Part2
+-- Keeps the joined script on disk so auto execute can use it.
+pcall(function()
+	if not isfolder("Orient") then makefolder("Orient") end
+	writefile("Orient/OrientHub.lua", source)
+end)
+local run, problem = loadstring(source)
+if not run then
+	say("Could not join the parts, copy them again. " .. tostring(problem))
+else
+	run()
+end
+end
+end
+-- Orient, part 2 of 2. Execute each part on its own, in either order.
+do
+local env = (getgenv and getgenv()) or shared
+env.OrientV13Part2 = [====[
 local watching = 0
 action("Spectate next player", function()
 	local others = {}
@@ -1340,6 +1324,9 @@ local PACKS = {
 	{ "Toy", { run = { 782842708 }, walk = { 782843345 }, jump = { 782847020 }, idle = { 782841498, 782845736 }, fall = { 782846423 }, climb = { 782843869 }, swim = { 782844582 }, swimidle = { 782845186 } } },
 	{ "Vampire", { run = { 1083462077 }, walk = { 1083473930 }, jump = { 1083455352 }, idle = { 1083445855, 1083450166 }, fall = { 1083443587 }, climb = { 1083439238 }, swim = { 1083464683 }, swimidle = { 1083467779 } } },
 	{ "Werewolf", { run = { 1083216690 }, walk = { 1083178339 }, jump = { 1083218792 }, idle = { 1083195517, 1083214717 }, fall = { 1083189019 }, climb = { 1083182000 }, swim = { 1083222527 }, swimidle = { 1083225406 } } },
+	{ "Mage", { run = { 707861613 }, walk = { 707897309 }, jump = { 707853694 }, idle = { 707742142, 707855907 }, fall = { 707829716 }, climb = { 707826056 }, swim = { 707876443 }, swimidle = { 707894699 } } },
+	{ "Knight", { run = { 657564596 }, walk = { 657552124 }, jump = { 658409194 }, idle = { 657595757, 657568135 }, fall = { 657600338 }, climb = { 658360781 }, swim = { 657560551 }, swimidle = { 657557095 } } },
+	{ "Stylish", { run = { 616140816 }, walk = { 616146177 }, jump = { 616139451 }, idle = { 616136790, 616138447 }, fall = { 616134815 }, climb = { 616133594 }, swim = { 616143378 }, swimidle = { 616144772 } } },
 	{ "Robot", { run = { 616091570 }, walk = { 616095330 }, jump = { 616090535 }, idle = { 616088211, 616089559 }, fall = { 616087089 }, climb = { 616086039 }, swim = { 616092998 }, swimidle = { 616094091 } } },
 }
 local currentPack
@@ -1395,6 +1382,50 @@ connect(player.CharacterAdded, function(character)
 	if currentPack then setPack(currentPack) end
 end)
 gui.Destroying:Connect(function() if currentPack then pcall(setPack, nil) end end)
+
+-- Avatar looks. Changed on your client only; Roblox does not send them to other players.
+-- Korblox mesh IDs are from a community script (github.com/dxv3/roblox-scripts), not from Roblox.
+do
+	local function undo(list)
+		for _, entry in ipairs(list) do restore(entry[1], entry[2]) end
+		table.clear(list)
+	end
+	local function change(list, object, property, wanted)
+		if object and object[property] ~= wanted then
+			override(object, property, wanted)
+			table.insert(list, { object, property })
+		end
+	end
+	local headChanges, legChanges, legFailed = {}, {}, false
+	page = tabs.View.page
+	section("AVATAR (only you see it)")
+	local headless = toggle("Headless", nil, function() undo(headChanges) end)
+	local korblox = toggle("Korblox leg", function() legFailed = false end, function() undo(legChanges) end)
+	connect(RunService.Heartbeat, function()
+		local c = body()
+		if not c then return end
+		if headless.on then
+			local head = c:FindFirstChild("Head")
+			if head then
+				change(headChanges, head, "Transparency", 1)
+				change(headChanges, head:FindFirstChildOfClass("Decal"), "Transparency", 1)
+			end
+		end
+		if korblox.on and not legFailed then
+			local upper, lower, foot = c:FindFirstChild("RightUpperLeg"), c:FindFirstChild("RightLowerLeg"), c:FindFirstChild("RightFoot")
+			local ok = upper ~= nil and pcall(function()
+				change(legChanges, upper, "MeshId", "rbxassetid://902942096")
+				change(legChanges, upper, "TextureID", "rbxassetid://902843398")
+				change(legChanges, lower, "Transparency", 1)
+				change(legChanges, foot, "Transparency", 1)
+			end)
+			if not ok then
+				legFailed = true
+				notify("Korblox needs R15 and executor support")
+			end
+		end
+	end)
+end
 
 -- Configs
 local NOT_SAVED = { ["Free cam"] = true, ["Freeze me"] = true }
@@ -1626,12 +1657,11 @@ end
 
 -- WHAT'S NEW
 do
-	local VERSION = "2.1"
+	local VERSION = "2.2"
 	local NEWS = table.concat({
-		"- Animation packs: Move tab, bottom",
-		"- Round shortcut buttons you can drag (Misc tab)",
-		"- Heavy weight holds you in place while standing",
-		"- Auto execute fixed for teleports",
+		"- Mage, Knight and Stylish animations",
+		"- Headless and Korblox in View (only you see them)",
+		"- Heavy weight no longer flings you: players pass through",
 		"- Your saved configs are kept",
 	}, "\n")
 	local popup
@@ -1666,7 +1696,7 @@ if type(settings.autoload) == "string" then
 	if data then apply(data) else warn("[Orient] autoload config is missing") end
 end
 end)()
-notify("Orient 2.1 loaded")
+notify("Orient 2.2 loaded")
 print("[Orient] loaded")
 ]====]
 
@@ -1677,10 +1707,10 @@ local function say(text)
 	end)
 end
 
-if not env.OrientV12Part1 then
+if not env.OrientV13Part1 then
 	say("Part 2 ready. Now execute part 1.")
 else
-local source = env.OrientV12Part1 .. env.OrientV12Part2
+local source = env.OrientV13Part1 .. env.OrientV13Part2
 -- Keeps the joined script on disk so auto execute can use it.
 pcall(function()
 	if not isfolder("Orient") then makefolder("Orient") end
