@@ -1,7 +1,7 @@
 -- Orient, part 1 of 2. Execute each part on its own, in either order.
 do
 local env = (getgenv and getgenv()) or shared
-env.OrientV13Part1 = [====[
+env.OrientV14Part1 = [====[
 print("[Orient] starting")
 if not game:IsLoaded() then game.Loaded:Wait() end
 local Players = game:GetService("Players")
@@ -695,6 +695,21 @@ local shiftLock = toggle("Shift lock", nil, function()
 	local _, h = body()
 	if h then restore(h, "AutoRotate") restore(h, "CameraOffset") end
 end)
+local watching = 0
+action("Spectate next player", function()
+	local others = {}
+	for _, p in ipairs(Players:GetPlayers()) do
+		if p ~= player and p.Character and p.Character:FindFirstChildOfClass("Humanoid") then table.insert(others, p) end
+	end
+	if #others == 0 then notify("Nobody to watch") return end
+	watching = watching % #others + 1
+	workspace.CurrentCamera.CameraSubject = others[watching].Character:FindFirstChildOfClass("Humanoid")
+	notify("Watching " .. others[watching].DisplayName)
+end)
+action("Stop spectating", function()
+	local _, h = body()
+	if h then workspace.CurrentCamera.CameraSubject = h end
+end)
 ]====]
 
 local function say(text)
@@ -704,10 +719,10 @@ local function say(text)
 	end)
 end
 
-if not env.OrientV13Part2 then
+if not env.OrientV14Part2 then
 	say("Part 1 ready. Now execute part 2.")
 else
-local source = env.OrientV13Part1 .. env.OrientV13Part2
+local source = env.OrientV14Part1 .. env.OrientV14Part2
 -- Keeps the joined script on disk so auto execute can use it.
 pcall(function()
 	if not isfolder("Orient") then makefolder("Orient") end
@@ -724,22 +739,7 @@ end
 -- Orient, part 2 of 2. Execute each part on its own, in either order.
 do
 local env = (getgenv and getgenv()) or shared
-env.OrientV13Part2 = [====[
-local watching = 0
-action("Spectate next player", function()
-	local others = {}
-	for _, p in ipairs(Players:GetPlayers()) do
-		if p ~= player and p.Character and p.Character:FindFirstChildOfClass("Humanoid") then table.insert(others, p) end
-	end
-	if #others == 0 then notify("Nobody to watch") return end
-	watching = watching % #others + 1
-	workspace.CurrentCamera.CameraSubject = others[watching].Character:FindFirstChildOfClass("Humanoid")
-	notify("Watching " .. others[watching].DisplayName)
-end)
-action("Stop spectating", function()
-	local _, h = body()
-	if h then workspace.CurrentCamera.CameraSubject = h end
-end)
+env.OrientV14Part2 = [====[
 local fovValue = value("FOV", 100, 40, 120)
 local fov = toggle("Custom FOV", nil, function() restore(workspace.CurrentCamera, "FieldOfView") end)
 toggle("Far zoom", function() override(player, "CameraMaxZoomDistance", 2000) end, function() restore(player, "CameraMaxZoomDistance") end)
@@ -1375,6 +1375,36 @@ for _, pack in ipairs(PACKS) do
 	end)
 end
 action("Normal animations", function() setPack(nil) end)
+local report
+action("Animation check", function()
+	notify("Start walking now (3 seconds)")
+	task.delay(3, function()
+		if not gui.Parent then return end
+		local lines = {}
+		local _, h = body()
+		if not h then
+			lines = { "No character found" }
+		else
+			local animator = h:FindFirstChildOfClass("Animator")
+			table.insert(lines, "Rig: " .. tostring(h.RigType.Name) .. "   Animator: " .. (animator and "yes" or "NO"))
+			table.insert(lines, "Pack: " .. (currentPack or "none"))
+			for _, track in ipairs(animator and animator:GetPlayingAnimationTracks() or {}) do
+				local animation = track.Animation
+				table.insert(lines, "Playing: " .. (animation and tostring(animation.AnimationId) or "unknown"))
+			end
+		end
+		for _, line in ipairs(lines) do print("[Orient] " .. line) end
+		if report then report:Destroy() end
+		report = new("TextButton", {
+			AnchorPoint = Vector2.new(0.5, 0.5), Position = UDim2.fromScale(0.5, 0.45), Size = UDim2.fromOffset(360, 200),
+			BackgroundColor3 = BG, AutoButtonColor = false, Font = Enum.Font.Code, TextSize = 12, TextColor3 = TEXT, TextWrapped = true,
+			Text = table.concat(lines, "\n") .. "\n\n(tap to close)", ZIndex = 25,
+		}, gui)
+		round(report, 12)
+		new("UIStroke", { Color = ACCENT, Thickness = 2, ApplyStrokeMode = Enum.ApplyStrokeMode.Border }, report)
+		report.Activated:Connect(function() report:Destroy() report = nil end)
+	end)
+end)
 connect(player.CharacterAdded, function(character)
 	if not currentPack then return end
 	character:WaitForChild("Animate", 10)
@@ -1657,8 +1687,9 @@ end
 
 -- WHAT'S NEW
 do
-	local VERSION = "2.2"
+	local VERSION = "2.3"
 	local NEWS = table.concat({
+		"- Animation check button: Move tab, bottom",
 		"- Mage, Knight and Stylish animations",
 		"- Headless and Korblox in View (only you see them)",
 		"- Heavy weight no longer flings you: players pass through",
@@ -1696,7 +1727,7 @@ if type(settings.autoload) == "string" then
 	if data then apply(data) else warn("[Orient] autoload config is missing") end
 end
 end)()
-notify("Orient 2.2 loaded")
+notify("Orient 2.3 loaded")
 print("[Orient] loaded")
 ]====]
 
@@ -1707,10 +1738,10 @@ local function say(text)
 	end)
 end
 
-if not env.OrientV13Part1 then
+if not env.OrientV14Part1 then
 	say("Part 2 ready. Now execute part 1.")
 else
-local source = env.OrientV13Part1 .. env.OrientV13Part2
+local source = env.OrientV14Part1 .. env.OrientV14Part2
 -- Keeps the joined script on disk so auto execute can use it.
 pcall(function()
 	if not isfolder("Orient") then makefolder("Orient") end
