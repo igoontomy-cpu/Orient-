@@ -1,8 +1,9 @@
 -- Orient, part 1 of 2. Execute each part on its own, in either order.
 do
 local env = (getgenv and getgenv()) or shared
-env.OrientV9Part1 = [====[
+env.OrientV10Part1 = [====[
 print("[Orient] starting")
+if not game:IsLoaded() then game.Loaded:Wait() end
 local Players = game:GetService("Players")
 local RunService = game:GetService("RunService")
 local TweenService = game:GetService("TweenService")
@@ -469,13 +470,37 @@ do
 	-- Density is capped at 100, so the mass comes from a large invisible part welded to the root.
 	local TARGET_MASS, DENSITY = 500000, 100
 	local ballast
+	local held = false
+	local function release()
+		if not held then return end
+		held = false
+		local _, _, r = body()
+		if r then r.Anchored = false end
+	end
 	local function remove()
+		release()
 		if ballast then ballast:Destroy() ballast = nil end
 	end
 	local heavy = toggle("Heavy weight", nil, remove)
+	connect(UIS.JumpRequest, release)
+	-- Mass alone does not stop other players pushing you, so the root is held while you stand still.
 	connect(RunService.Heartbeat, function()
 		if not heavy.on then return end
-		local c, _, r = body()
+		local c, h, r = body()
+		if h and r then
+			if (freezeMe and freezeMe.on) or (freeCam and freeCam.on) then
+				-- Those features own the anchor now, so turning them off must unanchor.
+				if held and saved[r] then saved[r].Anchored = false end
+				held = false
+			elseif h.MoveDirection.Magnitude > 0 or h.Jump or fly.on or h.Sit then
+				release()
+			elseif not held and not r.Anchored and h.FloorMaterial ~= Enum.Material.Air then
+				r.AssemblyLinearVelocity = Vector3.new()
+				r.AssemblyAngularVelocity = Vector3.new()
+				r.Anchored = true
+				held = true
+			end
+		end
 		if not r or (ballast and ballast.Parent == c) then return end
 		remove()
 		local side = (TARGET_MASS / DENSITY) ^ (1 / 3)
@@ -556,36 +581,6 @@ action("Equip next tool", function()
 	h:UnequipTools()
 	if nextTool then h:EquipTool(nextTool) end
 end)
-]====]
-
-local function say(text)
-	print("[Orient] " .. text)
-	pcall(function()
-		game:GetService("StarterGui"):SetCore("SendNotification", { Title = "Orient", Text = text, Duration = 5 })
-	end)
-end
-
-if not env.OrientV9Part2 then
-	say("Part 1 ready. Now execute part 2.")
-else
-local source = env.OrientV9Part1 .. env.OrientV9Part2
--- Keeps the joined script on disk so auto execute can use it.
-pcall(function()
-	if not isfolder("Orient") then makefolder("Orient") end
-	writefile("Orient/OrientHub.lua", source)
-end)
-local run, problem = loadstring(source)
-if not run then
-	say("Could not join the parts, copy them again. " .. tostring(problem))
-else
-	run()
-end
-end
-end
--- Orient, part 2 of 2. Execute each part on its own, in either order.
-do
-local env = (getgenv and getgenv()) or shared
-env.OrientV9Part2 = [====[
 
 local circle = new("Frame", { AnchorPoint = Vector2.new(0.5, 0.5), Position = UDim2.fromScale(0.5, 0.5), BackgroundTransparency = 1, Visible = false }, gui)
 new("UICorner", { CornerRadius = UDim.new(1, 0) }, circle)
@@ -671,6 +666,36 @@ connect(RunService.Heartbeat, function()
 		tool:Activate()
 	end
 end)
+]====]
+
+local function say(text)
+	print("[Orient] " .. text)
+	pcall(function()
+		game:GetService("StarterGui"):SetCore("SendNotification", { Title = "Orient", Text = text, Duration = 5 })
+	end)
+end
+
+if not env.OrientV10Part2 then
+	say("Part 1 ready. Now execute part 2.")
+else
+local source = env.OrientV10Part1 .. env.OrientV10Part2
+-- Keeps the joined script on disk so auto execute can use it.
+pcall(function()
+	if not isfolder("Orient") then makefolder("Orient") end
+	writefile("Orient/OrientHub.lua", source)
+end)
+local run, problem = loadstring(source)
+if not run then
+	say("Could not join the parts, copy them again. " .. tostring(problem))
+else
+	run()
+end
+end
+end
+-- Orient, part 2 of 2. Execute each part on its own, in either order.
+do
+local env = (getgenv and getgenv()) or shared
+env.OrientV10Part2 = [====[
 end
 
 addTab("Places")
@@ -1242,7 +1267,7 @@ action("Unload hub", close)
 gui.Destroying:Connect(unload)
 
 -- AUTO EXECUTE AND CONFIGS
-do
+;(function()
 local HttpService = game:GetService("HttpService")
 local FOLDER, CONFIGS = "Orient", "Orient/configs"
 local SETTINGS, SOURCE = "Orient/settings.json", "Orient/OrientHub.lua"
@@ -1274,16 +1299,29 @@ page = tabs.Misc.page
 section("AUTO EXECUTE")
 local queueTeleport = queue_on_teleport or (syn and syn.queue_on_teleport) or (fluxus and fluxus.queue_on_teleport)
 local autoExecute
+local URL = "https://raw.githubusercontent.com/igoontomy-cpu/Orient-/main/Oreint%20script."
+local QUEUED = [==[
+repeat task.wait() until game:IsLoaded()
+local ok, settings = pcall(function()
+	return game:GetService("HttpService"):JSONDecode(readfile("Orient/settings.json"))
+end)
+if not ok or not settings.autoExecute then return end
+local got, source = pcall(function() return game:HttpGet("]==] .. URL .. [==[") end)
+if not got then got, source = pcall(readfile, "Orient/OrientHub.lua") end
+if got then loadstring(source)() end
+]==]
+local queued = false
 autoExecute = toggle("Auto execute", function()
 	if not queueTeleport or not canSave then
 		notify("Executor not supported")
 		autoExecute.set(false)
-	elseif not isfile(SOURCE) then
-		notify("Save this script as " .. SOURCE)
-		autoExecute.set(false)
-	else
-		settings.autoExecute = true
-		writeJson(SETTINGS, settings)
+		return
+	end
+	settings.autoExecute = true
+	writeJson(SETTINGS, settings)
+	if not queued then
+		queued = true
+		queueTeleport(QUEUED)
 	end
 end, function()
 	settings.autoExecute = false
@@ -1292,13 +1330,71 @@ end)
 -- Not part of configs, and unloading must not switch it off.
 savedToggles["Auto execute"] = nil
 table.remove(toggles)
-local queued = false
-connect(player.OnTeleport, function()
-	if autoExecute.on and not queued then
-		queued = true
-		queueTeleport('if isfile("' .. SOURCE .. '") then loadstring(readfile("' .. SOURCE .. '"))() end')
+
+-- Animation packs. Asset IDs are from create.roblox.com/docs/animation/using
+local PACKS = {
+	{ "Ninja", { run = { 656118852 }, walk = { 656121766 }, jump = { 656117878 }, idle = { 656117400, 656118341 }, fall = { 656115606 }, climb = { 656114359 }, swim = { 656119721 }, swimidle = { 656121397 } } },
+	{ "Levitation", { run = { 616010382 }, walk = { 616013216 }, jump = { 616008936 }, idle = { 616006778, 616008087 }, fall = { 616005863 }, climb = { 616003713 }, swim = { 616011509 }, swimidle = { 616012453 } } },
+	{ "Zombie", { run = { 616163682 }, walk = { 616168032 }, jump = { 616161997 }, idle = { 616158929, 616160636 }, fall = { 616157476 }, climb = { 616156119 }, swim = { 616165109 }, swimidle = { 616166655 } } },
+	{ "Superhero", { run = { 616117076 }, walk = { 616122287 }, jump = { 616115533 }, idle = { 616111295, 616113536 }, fall = { 616108001 }, climb = { 616104706 }, swim = { 616119360 }, swimidle = { 616120861 } } },
+	{ "Toy", { run = { 782842708 }, walk = { 782843345 }, jump = { 782847020 }, idle = { 782841498, 782845736 }, fall = { 782846423 }, climb = { 782843869 }, swim = { 782844582 }, swimidle = { 782845186 } } },
+	{ "Vampire", { run = { 1083462077 }, walk = { 1083473930 }, jump = { 1083455352 }, idle = { 1083445855, 1083450166 }, fall = { 1083443587 }, climb = { 1083439238 }, swim = { 1083464683 }, swimidle = { 1083467779 } } },
+	{ "Werewolf", { run = { 1083216690 }, walk = { 1083178339 }, jump = { 1083218792 }, idle = { 1083195517, 1083214717 }, fall = { 1083189019 }, climb = { 1083182000 }, swim = { 1083222527 }, swimidle = { 1083225406 } } },
+	{ "Robot", { run = { 616091570 }, walk = { 616095330 }, jump = { 616090535 }, idle = { 616088211, 616089559 }, fall = { 616087089 }, climb = { 616086039 }, swim = { 616092998 }, swimidle = { 616094091 } } },
+}
+local currentPack
+local function setPack(packName)
+	local ids
+	for _, pack in ipairs(PACKS) do
+		if pack[1] == packName then ids = pack[2] end
 	end
+	currentPack = ids and packName or nil
+	local c, h = body()
+	local animate = c and c:FindFirstChild("Animate")
+	if not h or not animate then
+		if ids then notify("This game uses its own animations") end
+		return
+	end
+	if ids and h.RigType ~= Enum.HumanoidRigType.R15 then notify("Animation packs need R15") return end
+	for _, folder in ipairs(animate:GetChildren()) do
+		local animations = {}
+		for _, child in ipairs(folder:GetChildren()) do
+			if child:IsA("Animation") then table.insert(animations, child) end
+		end
+		table.sort(animations, function(a, b) return a.Name < b.Name end)
+		for i, animation in ipairs(animations) do
+			local list = ids and ids[folder.Name]
+			if list then
+				override(animation, "AnimationId", "rbxassetid://" .. (list[i] or list[1]))
+			else
+				restore(animation, "AnimationId")
+			end
+		end
+	end
+	-- Restart the Animate script so it picks up the new IDs.
+	animate.Disabled = true
+	local animator = h:FindFirstChildOfClass("Animator")
+	if animator then
+		for _, track in ipairs(animator:GetPlayingAnimationTracks()) do track:Stop(0) end
+	end
+	animate.Disabled = false
+end
+page = tabs.Move.page
+section("ANIMATION PACKS (R15)")
+for _, pack in ipairs(PACKS) do
+	action(pack[1], function()
+		setPack(pack[1])
+		if currentPack then notify(currentPack .. " animations") end
+	end)
+end
+action("Normal animations", function() setPack(nil) end)
+connect(player.CharacterAdded, function(character)
+	if not currentPack then return end
+	character:WaitForChild("Animate", 10)
+	task.wait(1)
+	if currentPack then setPack(currentPack) end
 end)
+gui.Destroying:Connect(function() if currentPack then pcall(setPack, nil) end end)
 
 -- Configs
 local NOT_SAVED = { ["Free cam"] = true, ["Freeze me"] = true }
@@ -1308,9 +1404,11 @@ local function snapshot()
 		if not NOT_SAVED[name] then data.toggles[name] = t.on end
 	end
 	for name, v in pairs(savedValues) do data.values[name] = v.n end
+	data.animation = currentPack
 	return data
 end
 local function apply(data)
+	if type(data.animation) == "string" or currentPack then setPack(data.animation) end
 	if type(data.values) == "table" then
 		for name, v in pairs(savedValues) do
 			local n = data.values[name]
@@ -1414,8 +1512,8 @@ refresh()
 -- SHORTCUT BUTTONS: the player picks which toggles get an on-screen button.
 do
 	local MAX = 10
-	local bar = new("Frame", { AnchorPoint = Vector2.new(0.5, 0), Position = UDim2.new(0.5, 0, 0, 90), Size = UDim2.fromOffset(440, 80), BackgroundTransparency = 1 }, gui)
-	new("UIGridLayout", { CellSize = UDim2.fromOffset(82, 34), CellPadding = UDim2.fromOffset(6, 6), HorizontalAlignment = Enum.HorizontalAlignment.Center, SortOrder = Enum.SortOrder.LayoutOrder }, bar)
+	local positions = type(settings.positions) == "table" and settings.positions or {}
+	local dragging
 	local chosen, shown, pickers, names = {}, {}, {}, {}
 	for name in pairs(savedToggles) do table.insert(names, name) end
 	table.sort(names)
@@ -1426,14 +1524,27 @@ do
 		if not t or chosen[name] or count >= MAX then return false end
 		chosen[name] = true
 		count = count + 1
+		local spot = positions[name]
+		if type(spot) ~= "table" then
+			spot = { 70 + ((count - 1) % 5) * 68, 100 + math.floor((count - 1) / 5) * 68 }
+		end
 		local b = new("TextButton", {
-			BackgroundColor3 = BG, BackgroundTransparency = 0.15, AutoButtonColor = false, Font = Enum.Font.GothamBold,
-			TextSize = 11, TextWrapped = true, TextColor3 = TEXT, Text = name,
-		}, bar)
+			Position = UDim2.fromOffset(spot[1], spot[2]), Size = UDim2.fromOffset(60, 60), BackgroundColor3 = BG, BackgroundTransparency = 0.15,
+			AutoButtonColor = false, Font = Enum.Font.GothamBold, TextSize = 10, TextWrapped = true, TextColor3 = TEXT, Text = name,
+		}, gui)
 		b:SetAttribute("Shortcut", name)
-		round(b)
-		new("UIStroke", { Color = ACCENT, Thickness = 1.5, ApplyStrokeMode = Enum.ApplyStrokeMode.Border }, b)
-		b.Activated:Connect(function() t.set(not t.on) end)
+		round(b, 30)
+		new("UIStroke", { Color = ACCENT, Thickness = 2, ApplyStrokeMode = Enum.ApplyStrokeMode.Border }, b)
+		local moved = false
+		b.InputBegan:Connect(function(input)
+			if input.UserInputType == Enum.UserInputType.Touch or input.UserInputType == Enum.UserInputType.MouseButton1 then
+				moved = false
+				dragging = { input = input, from = input.Position, start = b.Position, button = b, name = name, mark = function() moved = true end }
+			end
+		end)
+		b.Activated:Connect(function()
+			if not moved then t.set(not t.on) end
+		end)
 		shown[name] = { button = b, on = false }
 		return true
 	end
@@ -1454,8 +1565,28 @@ do
 		writeJson(SETTINGS, settings)
 	end
 
+	connect(UIS.InputChanged, function(input)
+		if not dragging or (input ~= dragging.input and input.UserInputType ~= Enum.UserInputType.MouseMovement) then return end
+		local delta = input.Position - dragging.from
+		if delta.Magnitude > 8 then
+			dragging.mark()
+			dragging.button.Position = UDim2.fromOffset(dragging.start.X.Offset + delta.X, dragging.start.Y.Offset + delta.Y)
+		end
+	end)
+	connect(UIS.InputEnded, function(input)
+		if not dragging or (input ~= dragging.input and input.UserInputType ~= Enum.UserInputType.MouseButton1) then return end
+		local p = dragging.button.Position
+		if type(p.X.Offset) == "number" then
+			positions[dragging.name] = { p.X.Offset, p.Y.Offset }
+			settings.positions = positions
+			writeJson(SETTINGS, settings)
+		end
+		dragging = nil
+	end)
+
 	page = tabs.Misc.page
-	section("SHORTCUT BUTTONS (tap to add or remove)")
+	section("SHORTCUT BUTTONS (tap to add, drag buttons to move)")
+	page.Parent.LayoutOrder = -1
 	action("Remove all shortcuts", function()
 		for _, name in ipairs(names) do hide(name) end
 		store()
@@ -1471,10 +1602,10 @@ do
 		end)
 	end
 
-	if type(settings.shortcuts) == "table" then
-		for _, name in ipairs(settings.shortcuts) do
-			if show(name) then pickers[name].Text = "\u{2713} " .. name end
-		end
+	-- First run shows three buttons so they are easy to find.
+	local initial = type(settings.shortcuts) == "table" and settings.shortcuts or { "Fly", "Noclip", "Speed" }
+	for _, name in ipairs(initial) do
+		if show(name) then pickers[name].Text = "\u{2713} " .. name end
 	end
 
 	-- Keeps the colors right when a toggle is changed from the menu, a key or a config.
@@ -1489,6 +1620,40 @@ do
 	end)
 end
 
+-- WHAT'S NEW
+do
+	local VERSION = "2.0"
+	local NEWS = table.concat({
+		"- Animation packs: Move tab, bottom",
+		"- Round shortcut buttons you can drag (Misc tab)",
+		"- Heavy weight holds you in place while standing",
+		"- Auto execute fixed for teleports",
+		"- Your saved configs are kept",
+	}, "\n")
+	local popup
+	local function showNews()
+		if popup then popup:Destroy() end
+		popup = new("Frame", { AnchorPoint = Vector2.new(0.5, 0.5), Position = UDim2.fromScale(0.5, 0.6), Size = UDim2.fromOffset(320, 210), BackgroundColor3 = BG, Active = true, ZIndex = 30 }, gui)
+		round(popup, 14)
+		new("UIStroke", { Color = ACCENT, Thickness = 2 }, popup)
+		new("TextLabel", { Position = UDim2.fromOffset(14, 10), Size = UDim2.new(1, -28, 0, 24), BackgroundTransparency = 1, Font = Enum.Font.GothamBold, TextSize = 17, TextColor3 = ACCENT, TextXAlignment = Enum.TextXAlignment.Left, Text = "What's new in " .. VERSION }, popup)
+		new("TextLabel", { Position = UDim2.fromOffset(14, 42), Size = UDim2.new(1, -28, 1, -96), BackgroundTransparency = 1, Font = Enum.Font.Gotham, TextSize = 13, TextColor3 = TEXT, TextWrapped = true, TextXAlignment = Enum.TextXAlignment.Left, TextYAlignment = Enum.TextYAlignment.Top, Text = NEWS }, popup)
+		local ok = new("TextButton", { Position = UDim2.new(0, 14, 1, -46), Size = UDim2.new(1, -28, 0, 34), BackgroundColor3 = ACCENT, Font = Enum.Font.GothamBold, TextSize = 14, TextColor3 = TEXT, Text = "Got it" }, popup)
+		round(ok)
+		tween(popup, { Position = UDim2.fromScale(0.5, 0.5) }, 0.4)
+		ok.Activated:Connect(function()
+			popup:Destroy()
+			popup = nil
+			settings.seen = VERSION
+			writeJson(SETTINGS, settings)
+		end)
+	end
+	page = tabs.Misc.page
+	section("UPDATES")
+	action("What's new", showNews)
+	if settings.seen ~= VERSION then showNews() end
+end
+
 showTab("Home")
 setOpen(true)
 if settings.autoExecute then autoExecute.set(true) end
@@ -1496,7 +1661,7 @@ if type(settings.autoload) == "string" then
 	local data = readJson(configPath(settings.autoload))
 	if data then apply(data) else warn("[Orient] autoload config is missing") end
 end
-end
+end)()
 notify("Orient loaded")
 print("[Orient] loaded")
 ]====]
@@ -1508,10 +1673,10 @@ local function say(text)
 	end)
 end
 
-if not env.OrientV9Part1 then
+if not env.OrientV10Part1 then
 	say("Part 2 ready. Now execute part 1.")
 else
-local source = env.OrientV9Part1 .. env.OrientV9Part2
+local source = env.OrientV10Part1 .. env.OrientV10Part2
 -- Keeps the joined script on disk so auto execute can use it.
 pcall(function()
 	if not isfolder("Orient") then makefolder("Orient") end
