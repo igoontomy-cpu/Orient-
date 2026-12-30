@@ -1,7 +1,7 @@
 -- Orient, part 1 of 3. Execute all three, in any order, or paste them one after another.
 do
 local env = (getgenv and getgenv()) or shared
-env.OrientM4Part1 = [====[
+env.OrientM5Part1 = [====[
 print("[Orient] starting")
 if not game:IsLoaded() then game.Loaded:Wait() end
 local Players = game:GetService("Players")
@@ -448,39 +448,6 @@ task.spawn(function()
 	local ok, image = pcall(Players.GetUserThumbnailAsync, Players, player.UserId, Enum.ThumbnailType.HeadShot, Enum.ThumbnailSize.Size100x100)
 	if ok then avatar.Image = image end
 end)
-]====]
-
-local function say(text)
-	print("[Orient] " .. text)
-	pcall(function()
-		game:GetService("StarterGui"):SetCore("SendNotification", { Title = "Orient", Text = text, Duration = 5 })
-	end)
-end
-
-local missing = {}
-for i = 1, 3 do
-	if not env["OrientM4Part" .. i] then table.insert(missing, i) end
-end
-if #missing > 0 then
-	say("Part 1 ready. Still needed: " .. table.concat(missing, ", "))
-else
-	local source = env.OrientM4Part1 .. env.OrientM4Part2 .. env.OrientM4Part3
-	pcall(function()
-		if not isfolder("Orient") then makefolder("Orient") end
-		writefile("Orient/OrientHub.lua", source)
-	end)
-	local run, problem = loadstring(source)
-	if not run then
-		say("Could not join the parts, copy them again. " .. tostring(problem))
-	else
-		run()
-	end
-end
-end
--- Orient, part 2 of 3. Execute all three, in any order, or paste them one after another.
-do
-local env = (getgenv and getgenv()) or shared
-env.OrientM4Part2 = [====[
 new("TextLabel", { Position = UDim2.fromOffset(72, 14), Size = UDim2.fromOffset(230, 16), BackgroundTransparency = 1, Font = Enum.Font.Gotham, TextSize = 12, TextColor3 = TEXT, TextXAlignment = Enum.TextXAlignment.Left, Text = "Welcome" }, welcome)
 new("TextLabel", { Position = UDim2.fromOffset(72, 32), Size = UDim2.fromOffset(230, 26), BackgroundTransparency = 1, Font = Enum.Font.GothamBold, TextSize = 21, TextColor3 = TEXT, TextXAlignment = Enum.TextXAlignment.Left, TextTruncate = Enum.TextTruncate.AtEnd, Text = player.DisplayName }, welcome)
 
@@ -506,6 +473,39 @@ local fly = toggle("Fly", nil, function()
 	local _, _, r = body()
 	if r then r.AssemblyLinearVelocity = Vector3.new() end
 end)
+]====]
+
+local function say(text)
+	print("[Orient] " .. text)
+	pcall(function()
+		game:GetService("StarterGui"):SetCore("SendNotification", { Title = "Orient", Text = text, Duration = 5 })
+	end)
+end
+
+local missing = {}
+for i = 1, 3 do
+	if not env["OrientM5Part" .. i] then table.insert(missing, i) end
+end
+if #missing > 0 then
+	say("Part 1 ready. Still needed: " .. table.concat(missing, ", "))
+else
+	local source = env.OrientM5Part1 .. env.OrientM5Part2 .. env.OrientM5Part3
+	pcall(function()
+		if not isfolder("Orient") then makefolder("Orient") end
+		writefile("Orient/OrientHub.lua", source)
+	end)
+	local run, problem = loadstring(source)
+	if not run then
+		say("Could not join the parts, copy them again. " .. tostring(problem))
+	else
+		run()
+	end
+end
+end
+-- Orient, part 2 of 3. Execute all three, in any order, or paste them one after another.
+do
+local env = (getgenv and getgenv()) or shared
+env.OrientM5Part2 = [====[
 local upHeld, downHeld = false, false
 section("MOVEMENT")
 local collided = {}
@@ -1251,39 +1251,6 @@ local function tapWorld(screen)
 		c:PivotTo(CFrame.new(hit.Position + Vector3.new(0, 4, 0)))
 	end
 end
-]====]
-
-local function say(text)
-	print("[Orient] " .. text)
-	pcall(function()
-		game:GetService("StarterGui"):SetCore("SendNotification", { Title = "Orient", Text = text, Duration = 5 })
-	end)
-end
-
-local missing = {}
-for i = 1, 3 do
-	if not env["OrientM4Part" .. i] then table.insert(missing, i) end
-end
-if #missing > 0 then
-	say("Part 2 ready. Still needed: " .. table.concat(missing, ", "))
-else
-	local source = env.OrientM4Part1 .. env.OrientM4Part2 .. env.OrientM4Part3
-	pcall(function()
-		if not isfolder("Orient") then makefolder("Orient") end
-		writefile("Orient/OrientHub.lua", source)
-	end)
-	local run, problem = loadstring(source)
-	if not run then
-		say("Could not join the parts, copy them again. " .. tostring(problem))
-	else
-		run()
-	end
-end
-end
--- Orient, part 3 of 3. Execute all three, in any order, or paste them one after another.
-do
-local env = (getgenv and getgenv()) or shared
-env.OrientM4Part3 = [====[
 connect(UIS.TouchTapInWorld, function(position, processed)
 	if not processed then tapWorld(position) end
 end)
@@ -1364,6 +1331,39 @@ repeat task.wait() until game:IsLoaded()
 local ok, settings = pcall(function()
 	return game:GetService("HttpService"):JSONDecode(readfile("Orient/settings.json"))
 end)
+]====]
+
+local function say(text)
+	print("[Orient] " .. text)
+	pcall(function()
+		game:GetService("StarterGui"):SetCore("SendNotification", { Title = "Orient", Text = text, Duration = 5 })
+	end)
+end
+
+local missing = {}
+for i = 1, 3 do
+	if not env["OrientM5Part" .. i] then table.insert(missing, i) end
+end
+if #missing > 0 then
+	say("Part 2 ready. Still needed: " .. table.concat(missing, ", "))
+else
+	local source = env.OrientM5Part1 .. env.OrientM5Part2 .. env.OrientM5Part3
+	pcall(function()
+		if not isfolder("Orient") then makefolder("Orient") end
+		writefile("Orient/OrientHub.lua", source)
+	end)
+	local run, problem = loadstring(source)
+	if not run then
+		say("Could not join the parts, copy them again. " .. tostring(problem))
+	else
+		run()
+	end
+end
+end
+-- Orient, part 3 of 3. Execute all three, in any order, or paste them one after another.
+do
+local env = (getgenv and getgenv()) or shared
+env.OrientM5Part3 = [====[
 if not ok or not settings.autoExecute then return end
 local got, source = pcall(function() return game:HttpGet("]==] .. URL .. [==[") end)
 if not got then got, source = pcall(readfile, "Orient/OrientHub.lua") end
@@ -1834,6 +1834,83 @@ end)
 print("[SN] MM2 tab ready")
 end)()
 
+;(function()
+-- Features that rely only on the standard character and camera.
+local function excludingMe(c)
+	local params = RaycastParams.new()
+	params.FilterType = Enum.RaycastFilterType.Exclude
+	params.FilterDescendantsInstances = { c }
+	return params
+end
+
+page = tabs.Move.page
+section("EXTRA MOVEMENT")
+local slowFall = toggle("Slow fall")
+local wallClimb = toggle("Wall climb")
+connect(RunService.Heartbeat, function()
+	if not (slowFall.on or wallClimb.on) then return end
+	local c, h, r = body()
+	if not r or h.Health <= 0 then return end
+	local v = r.AssemblyLinearVelocity
+	if slowFall.on and v.Y < -20 then
+		r.AssemblyLinearVelocity = Vector3.new(v.X, -20, v.Z)
+	end
+	if wallClimb.on and h.MoveDirection.Magnitude > 0.1 then
+		local hit = workspace:Raycast(r.Position, h.MoveDirection * 2.5, excludingMe(c))
+		if hit and hit.Instance.CanCollide then
+			r.AssemblyLinearVelocity = Vector3.new(v.X, math.clamp(h.WalkSpeed, 12, 30), v.Z)
+		end
+	end
+end)
+
+page = tabs.View.page
+section("EXTRA VIEW")
+local xrayed, watcher = {}, nil
+local function seeThrough(part)
+	if not part:IsA("BasePart") or part:IsA("Terrain") then return end
+	local model = part:FindFirstAncestorOfClass("Model")
+	if model and model:FindFirstChildOfClass("Humanoid") then return end
+	part.LocalTransparencyModifier = 0.7
+	xrayed[part] = true
+end
+toggle("X-ray walls", function()
+	for _, part in ipairs(workspace:GetDescendants()) do seeThrough(part) end
+	watcher = connect(workspace.DescendantAdded, seeThrough)
+end, function()
+	if watcher then watcher:Disconnect() watcher = nil end
+	for part in pairs(xrayed) do part.LocalTransparencyModifier = 0 end
+	xrayed = {}
+end)
+local readout = new("TextLabel", {
+	Position = UDim2.new(0, 10, 1, -28), Size = UDim2.fromOffset(250, 22), BackgroundColor3 = BG, BackgroundTransparency = 0.2,
+	Font = Enum.Font.Code, TextSize = 12, TextColor3 = TEXT, Visible = false,
+}, gui)
+round(readout, 6)
+local showPosition = toggle("Speed and position", function() readout.Visible = true end, function() readout.Visible = false end)
+connect(RunService.RenderStepped, function()
+	if not showPosition.on then return end
+	local _, _, r = body()
+	if not r then return end
+	local v, p = r.AssemblyLinearVelocity, r.Position
+	readout.Text = "speed " .. math.floor(Vector3.new(v.X, 0, v.Z).Magnitude) .. "  |  " .. math.floor(p.X) .. ", " .. math.floor(p.Y) .. ", " .. math.floor(p.Z)
+end)
+
+page = tabs.Places.page
+section("PLAYERS")
+local visiting = 0
+action("Teleport to next player", function()
+	local others = {}
+	for _, p in ipairs(Players:GetPlayers()) do
+		if p ~= player and p.Character and p.Character:FindFirstChild("HumanoidRootPart") then table.insert(others, p) end
+	end
+	local c = body()
+	if not c or #others == 0 then notify("Nobody to teleport to") return end
+	visiting = visiting % #others + 1
+	c:PivotTo(others[visiting].Character.HumanoidRootPart.CFrame * CFrame.new(0, 0, 4))
+	notify("At " .. others[visiting].DisplayName)
+end)
+end)()
+
 -- SHORTCUT BUTTONS: the player picks which toggles get an on-screen button.
 do
 	local MAX = 10
@@ -1985,10 +2062,11 @@ end
 
 -- WHAT'S NEW
 do
-	local VERSION = "2.6"
+	local VERSION = "2.7"
 	local NEWS = table.concat({
-		"- New MM2 tab: roles, dropped gun, coins, lobby",
-		"- Shows only in Murder Mystery 2",
+		"- New intro screen",
+		"- Slow fall, wall climb, X-ray walls",
+		"- Speed and position, teleport to next player",
 		"- Your saved configs are kept",
 	}, "\n")
 	local popup
@@ -2015,15 +2093,52 @@ do
 	if settings.seen ~= VERSION then showNews() end
 end
 
+-- INTRO: black screen with the logo as the O of ORIENT, then the screen splits and the hub opens.
+local function playIntro(done)
+	local previous = parent:FindFirstChild("OrientIntro")
+	if previous then previous:Destroy() end
+	local intro = new("ScreenGui", { Name = "OrientIntro", ResetOnSpawn = false, DisplayOrder = 1000, IgnoreGuiInset = true, ZIndexBehavior = Enum.ZIndexBehavior.Sibling }, parent)
+	pcall(function() intro.ScreenInsets = Enum.ScreenInsets.None end)
+	local black = Color3.new(0, 0, 0)
+	local left = new("Frame", { Size = UDim2.new(0.5, 1, 1, 0), BackgroundColor3 = black, BorderSizePixel = 0, Active = true }, intro)
+	local right = new("Frame", { Position = UDim2.fromScale(0.5, 0), Size = UDim2.new(0.5, 1, 1, 0), BackgroundColor3 = black, BorderSizePixel = 0, Active = true }, intro)
+	local title = new("Frame", { AnchorPoint = Vector2.new(0.5, 0.5), Position = UDim2.fromScale(0.5, 0.5), Size = UDim2.fromOffset(240, 70), BackgroundTransparency = 1, ZIndex = 2 }, intro)
+	local logo = addLogo(title, 60, UDim2.fromOffset(2, 5))
+	local text = new("TextLabel", {
+		Position = UDim2.fromOffset(66, 0), Size = UDim2.fromOffset(174, 70), BackgroundTransparency = 1, Font = Enum.Font.GothamBold,
+		TextSize = 48, TextColor3 = Color3.new(1, 1, 1), TextXAlignment = Enum.TextXAlignment.Left, Text = "RIENT", TextTransparency = 1,
+	}, title)
+	local titleScale = new("UIScale", { Scale = 0.6 }, title)
+	local fade = logo:IsA("ImageLabel") and "ImageTransparency" or "TextTransparency"
+	logo[fade] = 1
+	-- The logo appears first, then the letters.
+	tween(logo, { [fade] = 0 }, 0.5)
+	tween(titleScale, { Scale = 1 }, 0.7)
+	task.delay(0.45, function() tween(text, { TextTransparency = 0 }, 0.5) end)
+	task.delay(1.7, function()
+		tween(logo, { [fade] = 1 }, 0.25)
+		tween(text, { TextTransparency = 1 }, 0.25)
+	end)
+	task.delay(2, function()
+		tween(left, { Position = UDim2.fromScale(-0.52, 0) }, 0.7)
+		tween(right, { Position = UDim2.fromScale(1.02, 0) }, 0.7)
+	end)
+	task.delay(2.4, done)
+	task.delay(2.8, function() intro:Destroy() end)
+end
+
 showTab("Home")
-setOpen(true)
+playIntro(function()
+	if not gui.Parent then return end
+	setOpen(true)
+	notify("Orient 2.7 loaded")
+end)
 if settings.autoExecute then autoExecute.set(true) end
 if type(settings.autoload) == "string" then
 	local data = readJson(configPath(settings.autoload))
 	if data then apply(data) else warn("[Orient] autoload config is missing") end
 end
 end)()
-notify("Orient 2.6 loaded")
 print("[Orient] loaded")
 ]====]
 
@@ -2036,12 +2151,12 @@ end
 
 local missing = {}
 for i = 1, 3 do
-	if not env["OrientM4Part" .. i] then table.insert(missing, i) end
+	if not env["OrientM5Part" .. i] then table.insert(missing, i) end
 end
 if #missing > 0 then
 	say("Part 3 ready. Still needed: " .. table.concat(missing, ", "))
 else
-	local source = env.OrientM4Part1 .. env.OrientM4Part2 .. env.OrientM4Part3
+	local source = env.OrientM5Part1 .. env.OrientM5Part2 .. env.OrientM5Part3
 	pcall(function()
 		if not isfolder("Orient") then makefolder("Orient") end
 		writefile("Orient/OrientHub.lua", source)
