@@ -1,7 +1,7 @@
 -- Orient, part 1 of 3. Execute all three, in any order, or paste them one after another.
 do
 local env = (getgenv and getgenv()) or shared
-env.OrientM3Part1 = [====[
+env.OrientM4Part1 = [====[
 print("[Orient] starting")
 if not game:IsLoaded() then game.Loaded:Wait() end
 local Players = game:GetService("Players")
@@ -188,7 +188,7 @@ connect(opener.Activated, function() setOpen(true) end)
 
 local tabBar = new("Frame", { Position = UDim2.fromOffset(104, 8), Size = UDim2.fromOffset(378, 32), BackgroundColor3 = CARD }, window)
 round(tabBar, 10)
-local indicator = new("Frame", { Position = UDim2.fromOffset(2, 2), Size = UDim2.fromOffset(40, 28), BackgroundColor3 = ACCENT, BorderSizePixel = 0 }, tabBar)
+local indicator = new("Frame", { Position = UDim2.fromOffset(2, 2), Size = UDim2.fromOffset(36, 28), BackgroundColor3 = ACCENT, BorderSizePixel = 0 }, tabBar)
 round(indicator, 8)
 
 local function corner(text, x, color)
@@ -219,7 +219,7 @@ local function showTab(name)
 		if n ~= name and t ~= previous then t.page.Visible = false end
 	end
 	target.page.Visible = true
-	local x = 2 + target.index * 42
+	local x = 2 + target.index * 37
 	if not previous then
 		indicator.Position = UDim2.fromOffset(x, 2)
 		target.page.Position = UDim2.fromOffset(10, 52)
@@ -229,11 +229,11 @@ local function showTab(name)
 	target.page.Position = UDim2.fromOffset(10 + W * direction, 52)
 	tween(target.page, { Position = UDim2.fromOffset(10, 52) }, 0.45)
 	tween(previous.page, { Position = UDim2.fromOffset(10 - W * direction, 52) }, 0.45)
-	local from = 2 + previous.index * 42
-	tween(indicator, { Position = UDim2.fromOffset(math.min(from, x), 2), Size = UDim2.fromOffset(math.abs(x - from) + 40, 28) }, 0.16)
+	local from = 2 + previous.index * 37
+	tween(indicator, { Position = UDim2.fromOffset(math.min(from, x), 2), Size = UDim2.fromOffset(math.abs(x - from) + 36, 28) }, 0.16)
 	task.delay(0.14, function()
 		if ticket == switchCount then
-			tween(indicator, { Position = UDim2.fromOffset(x, 2), Size = UDim2.fromOffset(40, 28) }, 0.3)
+			tween(indicator, { Position = UDim2.fromOffset(x, 2), Size = UDim2.fromOffset(36, 28) }, 0.3)
 		end
 	end)
 	task.delay(0.45, function()
@@ -246,8 +246,8 @@ local function addTab(name)
 	local index = tabCount
 	tabCount = tabCount + 1
 	local button = new("TextButton", {
-		Position = UDim2.fromOffset(2 + index * 42, 2), Size = UDim2.fromOffset(40, 28), BackgroundTransparency = 1,
-		Font = Enum.Font.GothamMedium, TextSize = 10, TextColor3 = TEXT, Text = name, ZIndex = 2,
+		Position = UDim2.fromOffset(2 + index * 37, 2), Size = UDim2.fromOffset(36, 28), BackgroundTransparency = 1,
+		Font = Enum.Font.GothamMedium, TextSize = 9, TextColor3 = TEXT, Text = name, ZIndex = 2,
 	}, tabBar)
 	page = new("ScrollingFrame", {
 		Position = UDim2.fromOffset(10, 52), Size = UDim2.new(1, -20, 1, -60), BackgroundTransparency = 1,
@@ -431,39 +431,6 @@ local function vertical(name, default, min, max, x, onDisable)
 	savedToggles[name], savedValues[name] = t, v
 	return v, t
 end
-]====]
-
-local function say(text)
-	print("[Orient] " .. text)
-	pcall(function()
-		game:GetService("StarterGui"):SetCore("SendNotification", { Title = "Orient", Text = text, Duration = 5 })
-	end)
-end
-
-local missing = {}
-for i = 1, 3 do
-	if not env["OrientM3Part" .. i] then table.insert(missing, i) end
-end
-if #missing > 0 then
-	say("Part 1 ready. Still needed: " .. table.concat(missing, ", "))
-else
-	local source = env.OrientM3Part1 .. env.OrientM3Part2 .. env.OrientM3Part3
-	pcall(function()
-		if not isfolder("Orient") then makefolder("Orient") end
-		writefile("Orient/OrientHub.lua", source)
-	end)
-	local run, problem = loadstring(source)
-	if not run then
-		say("Could not join the parts, copy them again. " .. tostring(problem))
-	else
-		run()
-	end
-end
-end
--- Orient, part 2 of 3. Execute all three, in any order, or paste them one after another.
-do
-local env = (getgenv and getgenv()) or shared
-env.OrientM3Part2 = [====[
 local gravityValue, gravity = vertical("Gravity", 196, 0, 400, 14, function() restore(workspace, "Gravity") end)
 local jumpValue, jump = vertical("Jump", 100, 0, 500, 79, function()
 	local _, h = body()
@@ -481,6 +448,39 @@ task.spawn(function()
 	local ok, image = pcall(Players.GetUserThumbnailAsync, Players, player.UserId, Enum.ThumbnailType.HeadShot, Enum.ThumbnailSize.Size100x100)
 	if ok then avatar.Image = image end
 end)
+]====]
+
+local function say(text)
+	print("[Orient] " .. text)
+	pcall(function()
+		game:GetService("StarterGui"):SetCore("SendNotification", { Title = "Orient", Text = text, Duration = 5 })
+	end)
+end
+
+local missing = {}
+for i = 1, 3 do
+	if not env["OrientM4Part" .. i] then table.insert(missing, i) end
+end
+if #missing > 0 then
+	say("Part 1 ready. Still needed: " .. table.concat(missing, ", "))
+else
+	local source = env.OrientM4Part1 .. env.OrientM4Part2 .. env.OrientM4Part3
+	pcall(function()
+		if not isfolder("Orient") then makefolder("Orient") end
+		writefile("Orient/OrientHub.lua", source)
+	end)
+	local run, problem = loadstring(source)
+	if not run then
+		say("Could not join the parts, copy them again. " .. tostring(problem))
+	else
+		run()
+	end
+end
+end
+-- Orient, part 2 of 3. Execute all three, in any order, or paste them one after another.
+do
+local env = (getgenv and getgenv()) or shared
+env.OrientM4Part2 = [====[
 new("TextLabel", { Position = UDim2.fromOffset(72, 14), Size = UDim2.fromOffset(230, 16), BackgroundTransparency = 1, Font = Enum.Font.Gotham, TextSize = 12, TextColor3 = TEXT, TextXAlignment = Enum.TextXAlignment.Left, Text = "Welcome" }, welcome)
 new("TextLabel", { Position = UDim2.fromOffset(72, 32), Size = UDim2.fromOffset(230, 26), BackgroundTransparency = 1, Font = Enum.Font.GothamBold, TextSize = 21, TextColor3 = TEXT, TextXAlignment = Enum.TextXAlignment.Left, TextTruncate = Enum.TextTruncate.AtEnd, Text = player.DisplayName }, welcome)
 
@@ -1159,39 +1159,6 @@ connect(RunService.Stepped, function()
 		end
 	end
 end)
-]====]
-
-local function say(text)
-	print("[Orient] " .. text)
-	pcall(function()
-		game:GetService("StarterGui"):SetCore("SendNotification", { Title = "Orient", Text = text, Duration = 5 })
-	end)
-end
-
-local missing = {}
-for i = 1, 3 do
-	if not env["OrientM3Part" .. i] then table.insert(missing, i) end
-end
-if #missing > 0 then
-	say("Part 2 ready. Still needed: " .. table.concat(missing, ", "))
-else
-	local source = env.OrientM3Part1 .. env.OrientM3Part2 .. env.OrientM3Part3
-	pcall(function()
-		if not isfolder("Orient") then makefolder("Orient") end
-		writefile("Orient/OrientHub.lua", source)
-	end)
-	local run, problem = loadstring(source)
-	if not run then
-		say("Could not join the parts, copy them again. " .. tostring(problem))
-	else
-		run()
-	end
-end
-end
--- Orient, part 3 of 3. Execute all three, in any order, or paste them one after another.
-do
-local env = (getgenv and getgenv()) or shared
-env.OrientM3Part3 = [====[
 
 local safeSpot
 local function watchDeath(character)
@@ -1284,6 +1251,39 @@ local function tapWorld(screen)
 		c:PivotTo(CFrame.new(hit.Position + Vector3.new(0, 4, 0)))
 	end
 end
+]====]
+
+local function say(text)
+	print("[Orient] " .. text)
+	pcall(function()
+		game:GetService("StarterGui"):SetCore("SendNotification", { Title = "Orient", Text = text, Duration = 5 })
+	end)
+end
+
+local missing = {}
+for i = 1, 3 do
+	if not env["OrientM4Part" .. i] then table.insert(missing, i) end
+end
+if #missing > 0 then
+	say("Part 2 ready. Still needed: " .. table.concat(missing, ", "))
+else
+	local source = env.OrientM4Part1 .. env.OrientM4Part2 .. env.OrientM4Part3
+	pcall(function()
+		if not isfolder("Orient") then makefolder("Orient") end
+		writefile("Orient/OrientHub.lua", source)
+	end)
+	local run, problem = loadstring(source)
+	if not run then
+		say("Could not join the parts, copy them again. " .. tostring(problem))
+	else
+		run()
+	end
+end
+end
+-- Orient, part 3 of 3. Execute all three, in any order, or paste them one after another.
+do
+local env = (getgenv and getgenv()) or shared
+env.OrientM4Part3 = [====[
 connect(UIS.TouchTapInWorld, function(position, processed)
 	if not processed then tapWorld(position) end
 end)
@@ -1659,28 +1659,33 @@ refresh()
 
 ;(function()
 if game.PlaceId ~= 142823291 then return end
-local shown = {}
-local ROLES = {
-	Knife = { "MURDERER", Color3.fromRGB(255, 40, 40) },
-	Gun = { "SHERIFF", Color3.fromRGB(50, 140, 255) },
-}
+local RED, BLUE, YELLOW = Color3.fromRGB(255, 40, 40), Color3.fromRGB(50, 140, 255), Color3.fromRGB(255, 220, 40)
+local ROLES = { Knife = { "MURDERER", RED }, Gun = { "SHERIFF", BLUE } }
 local function roleOf(p)
 	local backpack, character = p:FindFirstChildOfClass("Backpack"), p.Character
 	for tool, role in pairs(ROLES) do
 		if (backpack and backpack:FindFirstChild(tool)) or (character and character:FindFirstChild(tool)) then return role end
 	end
 end
+-- The round map is a direct child of Workspace holding CoinContainer and, after the sheriff dies, GunDrop.
+local function inMap(name)
+	for _, model in ipairs(workspace:GetChildren()) do
+		local found = model:FindFirstChild(name)
+		if found then return found end
+	end
+end
+
+addTab("MM2")
+section("ROLES")
+local shown = {}
 local function remove(p)
 	local e = shown[p]
 	if e then e.highlight:Destroy() e.tag:Destroy() shown[p] = nil end
 end
-local function clear()
+local roleEsp = toggle("MM2 role ESP", nil, function()
 	for p in pairs(shown) do remove(p) end
-end
-page = tabs.ESP.page
-section("MURDER MYSTERY 2")
-local roleEsp = toggle("MM2 role ESP", nil, clear)
-action("Who has the knife and gun?", function()
+end)
+action("Who has knife and gun?", function()
 	local found = {}
 	for _, p in ipairs(Players:GetPlayers()) do
 		local role = roleOf(p)
@@ -1688,15 +1693,120 @@ action("Who has the knife and gun?", function()
 	end
 	notify(#found > 0 and table.concat(found, "  ") or "No roles yet")
 end)
+local warning = toggle("Murderer warning")
+local warnDistance = value("Warn distance", 40, 10, 150)
 connect(Players.PlayerRemoving, remove)
-local nextCheck = 0
+
+section("GUN")
+local gunMark
+local function clearGunMark()
+	if gunMark then gunMark:Destroy() gunMark = nil end
+end
+local gunEsp = toggle("Dropped gun ESP", nil, clearGunMark)
+local grabbing = false
+local function grabGun()
+	local gun = inMap("GunDrop")
+	local c, h, r = body()
+	if not gun or not r or h.Health <= 0 then return false end
+	if roleOf(player) == ROLES.Knife then return false end
+	grabbing = true
+	local back = c:GetPivot()
+	for _ = 1, 10 do
+		if not gun.Parent or not r.Parent then break end
+		c:PivotTo(gun.CFrame)
+		r.AssemblyLinearVelocity = Vector3.new()
+		task.wait(0.05)
+	end
+	if r.Parent then c:PivotTo(back) end
+	grabbing = false
+	return true
+end
+action("Grab dropped gun", function()
+	if not grabbing and not grabGun() then notify("No gun to grab") end
+end)
+local autoGrab = toggle("Auto grab gun")
+
+section("COINS")
+local ghosted = {}
+local function solidAgain()
+	for part in pairs(ghosted) do part.CanCollide = true end
+	ghosted = {}
+end
+local farm = toggle("Auto collect coins", nil, solidAgain)
+local coinSpeed = value("Coin speed", 22, 10, 40)
+local skipped = setmetatable({}, { __mode = "k" })
+local target, targetSince = nil, 0
+local function collected(coin)
+	local visual = coin:FindFirstChild("CoinVisual")
+	return coin:GetAttribute("Collected") or not visual or visual:GetAttribute("Collected")
+end
+local function nearestCoin(position)
+	local container = inMap("CoinContainer")
+	local best, bestDistance = nil, 500
+	for _, coin in ipairs(container and container:GetChildren() or {}) do
+		if coin.Name == "Coin_Server" and not collected(coin) and (skipped[coin] or 0) < os.clock() then
+			local distance = (coin.Position - position).Magnitude
+			if distance < bestDistance then best, bestDistance = coin, distance end
+		end
+	end
+	return best
+end
+connect(RunService.Stepped, function()
+	local c = body()
+	if not farm.on or not target or not c then return end
+	for _, part in ipairs(c:GetDescendants()) do
+		if part:IsA("BasePart") and part.CanCollide then
+			part.CanCollide = false
+			ghosted[part] = true
+		end
+	end
+end)
+connect(RunService.Heartbeat, function(dt)
+	if not farm.on or grabbing then return end
+	local c, h, r = body()
+	if not r or h.Health <= 0 then target = nil return end
+	if not target or not target.Parent or collected(target) then
+		target, targetSince = nearestCoin(r.Position), os.clock()
+		if not target then solidAgain() return end
+	end
+	local offset = target.Position - r.Position
+	-- A coin that never registers (for example with a full bag) is left alone for a while.
+	if offset.Magnitude < 1 and os.clock() - targetSince > 2 then
+		skipped[target] = os.clock() + 20
+		target = nil
+		return
+	end
+	if offset.Magnitude > 0.05 then
+		c:PivotTo(c:GetPivot() + offset.Unit * math.min(offset.Magnitude, coinSpeed.n * dt))
+	end
+	r.AssemblyLinearVelocity = Vector3.new()
+end)
+
+section("PLACES")
+action("Go to lobby", function()
+	local lobby = workspace:FindFirstChild("Lobby")
+	local spawns = lobby and lobby:FindFirstChild("Spawns")
+	local spawn = spawns and spawns:FindFirstChildWhichIsA("BasePart", true)
+	local c = body()
+	if spawn and c then c:PivotTo(spawn.CFrame + Vector3.new(0, 4, 0)) else notify("Lobby spawn not found") end
+end)
+
+local nextCheck, nextWarning = 0, 0
 connect(RunService.Heartbeat, function()
-	if not roleEsp.on or os.clock() < nextCheck then return end
+	if os.clock() < nextCheck then return end
 	nextCheck = os.clock() + 0.25
+	local _, _, myRoot = body()
 	for _, p in ipairs(Players:GetPlayers()) do
 		local role = p ~= player and p.Character and roleOf(p)
 		local head = role and p.Character:FindFirstChild("Head")
-		if not head then
+		if warning.on and head and role == ROLES.Knife and myRoot and os.clock() > nextWarning then
+			local distance = (head.Position - myRoot.Position).Magnitude
+			if distance < warnDistance.n then
+				nextWarning = os.clock() + 4
+				notify("Murderer is " .. math.floor(distance) .. " studs away")
+			end
+		end
+		if not head or not roleEsp.on then
 			remove(p)
 		else
 			local e = shown[p]
@@ -1713,10 +1823,16 @@ connect(RunService.Heartbeat, function()
 			e.text.Text = role[1] .. " | " .. p.DisplayName
 		end
 	end
+	local gun = inMap("GunDrop")
+	if gunMark and (not gun or gunMark.Adornee ~= gun) then clearGunMark() end
+	if gun and gunEsp.on and not gunMark then
+		gunMark = new("BillboardGui", { Size = UDim2.fromOffset(90, 24), AlwaysOnTop = true, Adornee = gun }, espLayer)
+		new("TextLabel", { Size = UDim2.fromScale(1, 1), BackgroundTransparency = 1, Font = Enum.Font.GothamBold, TextSize = 15, TextStrokeTransparency = 0, TextColor3 = YELLOW, Text = "GUN HERE" }, gunMark)
+	end
+	if gun and autoGrab.on and not grabbing then task.spawn(grabGun) end
 end)
-print("[SN] MM2 role ESP ready")
+print("[SN] MM2 tab ready")
 end)()
-
 
 -- SHORTCUT BUTTONS: the player picks which toggles get an on-screen button.
 do
@@ -1869,10 +1985,10 @@ end
 
 -- WHAT'S NEW
 do
-	local VERSION = "2.5"
+	local VERSION = "2.6"
 	local NEWS = table.concat({
-		"- The hub now grows out of the round button",
-		"- Tabs slide sideways with a stretching highlight",
+		"- New MM2 tab: roles, dropped gun, coins, lobby",
+		"- Shows only in Murder Mystery 2",
 		"- Your saved configs are kept",
 	}, "\n")
 	local popup
@@ -1907,7 +2023,7 @@ if type(settings.autoload) == "string" then
 	if data then apply(data) else warn("[Orient] autoload config is missing") end
 end
 end)()
-notify("Orient 2.5 loaded")
+notify("Orient 2.6 loaded")
 print("[Orient] loaded")
 ]====]
 
@@ -1920,12 +2036,12 @@ end
 
 local missing = {}
 for i = 1, 3 do
-	if not env["OrientM3Part" .. i] then table.insert(missing, i) end
+	if not env["OrientM4Part" .. i] then table.insert(missing, i) end
 end
 if #missing > 0 then
 	say("Part 3 ready. Still needed: " .. table.concat(missing, ", "))
 else
-	local source = env.OrientM3Part1 .. env.OrientM3Part2 .. env.OrientM3Part3
+	local source = env.OrientM4Part1 .. env.OrientM4Part2 .. env.OrientM4Part3
 	pcall(function()
 		if not isfolder("Orient") then makefolder("Orient") end
 		writefile("Orient/OrientHub.lua", source)
