@@ -1,7 +1,7 @@
 -- Orient, part 1 of 3. Execute all three, in any order, or paste them one after another.
 do
 local env = (getgenv and getgenv()) or shared
-env.OrientM7Part1 = [====[
+env.OrientM8Part1 = [====[
 print("[Orient] starting")
 if not game:IsLoaded() then game.Loaded:Wait() end
 local Players = game:GetService("Players")
@@ -169,7 +169,14 @@ local function setOpen(value)
 	end
 end
 
-local header = new("Frame", { Size = UDim2.fromOffset(100, 46), BackgroundTransparency = 1, Active = true }, window)
+local layers = {}
+local function layer(share, stiffness, damping)
+	local frame = new("Frame", { Size = UDim2.fromScale(1, 1), BackgroundTransparency = 1 }, window)
+	table.insert(layers, { frame = frame, share = share, stiffness = stiffness, damping = damping, x = 0, y = 0, vx = 0, vy = 0 })
+	return frame
+end
+local bodyLayer, tabLayer, topLayer = layer(0.75, 150, 11), layer(0.55, 190, 13), layer(0.35, 240, 16)
+local header = new("Frame", { Size = UDim2.fromOffset(100, 46), BackgroundTransparency = 1, Active = true }, topLayer)
 addLogo(header, 22, UDim2.fromOffset(13, 13))
 new("TextLabel", {
 	Position = UDim2.fromOffset(36, 0), Size = UDim2.new(1, -36, 1, 0), BackgroundTransparency = 1,
@@ -186,7 +193,7 @@ openerScale = new("UIScale", {}, opener)
 addLogo(opener, 34, UDim2.fromOffset(6, 6))
 connect(opener.Activated, function() setOpen(true) end)
 
-local tabBar = new("Frame", { Position = UDim2.fromOffset(104, 8), Size = UDim2.fromOffset(378, 32), BackgroundColor3 = CARD }, window)
+local tabBar = new("Frame", { Position = UDim2.fromOffset(104, 8), Size = UDim2.fromOffset(378, 32), BackgroundColor3 = CARD }, tabLayer)
 round(tabBar, 10)
 local indicator = new("Frame", { Position = UDim2.fromOffset(2, 2), Size = UDim2.fromOffset(36, 28), BackgroundColor3 = ACCENT, BorderSizePixel = 0 }, tabBar)
 round(indicator, 8)
@@ -195,7 +202,7 @@ local function corner(text, x, color)
 	local b = new("TextButton", {
 		Position = UDim2.fromOffset(x, 8), Size = UDim2.fromOffset(32, 32), BackgroundColor3 = CARD,
 		Font = Enum.Font.GothamBold, TextSize = 16, TextColor3 = color, Text = text,
-	}, window)
+	}, topLayer)
 	round(b)
 	new("UIStroke", { Color = ACCENT, Thickness = 1.5, ApplyStrokeMode = Enum.ApplyStrokeMode.Border }, b)
 	return b
@@ -252,7 +259,7 @@ local function addTab(name)
 	page = new("ScrollingFrame", {
 		Position = UDim2.fromOffset(10, 52), Size = UDim2.new(1, -20, 1, -60), BackgroundTransparency = 1,
 		BorderSizePixel = 0, ScrollBarThickness = 4, CanvasSize = UDim2.new(), AutomaticCanvasSize = Enum.AutomaticSize.Y, Visible = false,
-	}, window)
+	}, bodyLayer)
 	new("UIListLayout", { Padding = UDim.new(0, 8), SortOrder = Enum.SortOrder.LayoutOrder }, page)
 	tabs[name] = { button = button, page = page, index = index }
 	connect(button.Activated, function() showTab(name) end)
@@ -710,39 +717,6 @@ action("Save this spot", function()
 	page = current
 	notify("Saved spot " .. number)
 end)
-]====]
-
-local function say(text)
-	print("[Orient] " .. text)
-	pcall(function()
-		game:GetService("StarterGui"):SetCore("SendNotification", { Title = "Orient", Text = text, Duration = 5 })
-	end)
-end
-
-local missing = {}
-for i = 1, 3 do
-	if not env["OrientM7Part" .. i] then table.insert(missing, i) end
-end
-if #missing > 0 then
-	say("Part 1 ready. Still needed: " .. table.concat(missing, ", "))
-else
-	local source = env.OrientM7Part1 .. env.OrientM7Part2 .. env.OrientM7Part3
-	pcall(function()
-		if not isfolder("Orient") then makefolder("Orient") end
-		writefile("Orient/OrientHub.lua", source)
-	end)
-	local run, problem = loadstring(source)
-	if not run then
-		say("Could not join the parts, copy them again. " .. tostring(problem))
-	else
-		run()
-	end
-end
-end
--- Orient, part 2 of 3. Execute all three, in any order, or paste them one after another.
-do
-local env = (getgenv and getgenv()) or shared
-env.OrientM7Part2 = [====[
 local deathSpot
 action("Go back to where I died", function()
 	local c = body()
@@ -809,6 +783,39 @@ end, function()
 	for o in pairs(effects) do o.Enabled = true end
 	effects = {}
 end)
+]====]
+
+local function say(text)
+	print("[Orient] " .. text)
+	pcall(function()
+		game:GetService("StarterGui"):SetCore("SendNotification", { Title = "Orient", Text = text, Duration = 5 })
+	end)
+end
+
+local missing = {}
+for i = 1, 3 do
+	if not env["OrientM8Part" .. i] then table.insert(missing, i) end
+end
+if #missing > 0 then
+	say("Part 1 ready. Still needed: " .. table.concat(missing, ", "))
+else
+	local source = env.OrientM8Part1 .. env.OrientM8Part2 .. env.OrientM8Part3
+	pcall(function()
+		if not isfolder("Orient") then makefolder("Orient") end
+		writefile("Orient/OrientHub.lua", source)
+	end)
+	local run, problem = loadstring(source)
+	if not run then
+		say("Could not join the parts, copy them again. " .. tostring(problem))
+	else
+		run()
+	end
+end
+end
+-- Orient, part 2 of 3. Execute all three, in any order, or paste them one after another.
+do
+local env = (getgenv and getgenv()) or shared
+env.OrientM8Part2 = [====[
 section("SCREEN")
 local tapHide = toggle("Tap to hide parts")
 local hidden = {}
@@ -1263,21 +1270,76 @@ connect(UIS.InputBegan, function(i, processed)
 end)
 
 local drag, dragFrom, windowFrom
-connect(header.InputBegan, function(i)
-	if i.UserInputType == Enum.UserInputType.Touch or i.UserInputType == Enum.UserInputType.MouseButton1 then
-		drag, dragFrom, windowFrom = i, i.Position, window.Position
+do
+	-- The frame trails the finger and each layer inside it trails a bit more, then they spring back.
+	local function spring(x, speed, target, stiffness, damping, dt)
+		while dt > 0 do
+			local h = math.min(dt, 1 / 120)
+			speed = speed + ((target - x) * stiffness - speed * damping) * h
+			x = x + speed * h
+			dt = dt - h
+		end
+		return x, speed
 	end
-end)
-connect(UIS.InputChanged, function(i)
-	if drag and (i == drag or i.UserInputType == Enum.UserInputType.MouseMovement) then
-		local d = i.Position - dragFrom
-		home = UDim2.new(windowFrom.X.Scale, windowFrom.X.Offset + d.X, windowFrom.Y.Scale, windowFrom.Y.Offset + d.Y)
-		window.Position = home
+	local follow = { x = 0, y = 0, vx = 0, vy = 0, active = false }
+	local lastX, lastY = 0, 0
+	local function rest(layer)
+		layer.x, layer.y, layer.vx, layer.vy = 0, 0, 0, 0
+		layer.frame.Position = UDim2.fromOffset(0, 0)
 	end
-end)
-connect(UIS.InputEnded, function(i)
-	if i == drag or i.UserInputType == Enum.UserInputType.MouseButton1 then drag = nil end
-end)
+	connect(header.InputBegan, function(i)
+		if i.UserInputType ~= Enum.UserInputType.Touch and i.UserInputType ~= Enum.UserInputType.MouseButton1 then return end
+		drag, dragFrom, windowFrom = i, i.Position, home
+		if not follow.active then
+			follow.x, follow.y, follow.vx, follow.vy = window.Position.X.Offset, window.Position.Y.Offset, 0, 0
+			follow.active = true
+		end
+		lastX, lastY = home.X.Offset, home.Y.Offset
+	end)
+	connect(UIS.InputChanged, function(i)
+		if drag and (i == drag or i.UserInputType == Enum.UserInputType.MouseMovement) then
+			local d = i.Position - dragFrom
+			home = UDim2.new(windowFrom.X.Scale, windowFrom.X.Offset + d.X, windowFrom.Y.Scale, windowFrom.Y.Offset + d.Y)
+		end
+	end)
+	connect(UIS.InputEnded, function(i)
+		if i == drag or i.UserInputType == Enum.UserInputType.MouseButton1 then drag = nil end
+	end)
+	connect(RunService.RenderStepped, function(dt)
+		if not opened then
+			if follow.active then
+				follow.active, drag = false, nil
+				for _, layer in ipairs(layers) do rest(layer) end
+			end
+			return
+		end
+		if not follow.active then return end
+		dt = math.min(dt, 0.1)
+		local targetX, targetY = home.X.Offset, home.Y.Offset
+		local movedX, movedY = targetX - lastX, targetY - lastY
+		lastX, lastY = targetX, targetY
+		follow.x, follow.vx = spring(follow.x, follow.vx, targetX, 190, 17, dt)
+		follow.y, follow.vy = spring(follow.y, follow.vy, targetY, 190, 17, dt)
+		window.Position = UDim2.new(home.X.Scale, follow.x, home.Y.Scale, follow.y)
+		local settled = not drag and math.abs(follow.x - targetX) + math.abs(follow.y - targetY) < 0.4
+			and math.abs(follow.vx) + math.abs(follow.vy) < 4
+		local zoom = math.max(scale.Scale, 0.3)
+		for _, layer in ipairs(layers) do
+			-- A move of the finger leaves the layer behind by a share of that move.
+			layer.x = math.clamp(layer.x - movedX * layer.share / zoom, -46, 46)
+			layer.y = math.clamp(layer.y - movedY * layer.share / zoom, -30, 30)
+			layer.x, layer.vx = spring(layer.x, layer.vx, 0, layer.stiffness, layer.damping, dt)
+			layer.y, layer.vy = spring(layer.y, layer.vy, 0, layer.stiffness, layer.damping, dt)
+			layer.frame.Position = UDim2.fromOffset(layer.x, layer.y)
+			if math.abs(layer.x) + math.abs(layer.y) > 0.4 or math.abs(layer.vx) + math.abs(layer.vy) > 4 then settled = false end
+		end
+		if settled then
+			follow.active = false
+			window.Position = home
+			for _, layer in ipairs(layers) do rest(layer) end
+		end
+	end)
+end
 
 local function unload()
 	for _, t in ipairs(toggles) do t.set(false) end
@@ -1757,39 +1819,6 @@ action("Go to lobby", function()
 	local c = body()
 	if spawn and c then c:PivotTo(spawn.CFrame + Vector3.new(0, 4, 0)) else notify("Lobby spawn not found") end
 end)
-]====]
-
-local function say(text)
-	print("[Orient] " .. text)
-	pcall(function()
-		game:GetService("StarterGui"):SetCore("SendNotification", { Title = "Orient", Text = text, Duration = 5 })
-	end)
-end
-
-local missing = {}
-for i = 1, 3 do
-	if not env["OrientM7Part" .. i] then table.insert(missing, i) end
-end
-if #missing > 0 then
-	say("Part 2 ready. Still needed: " .. table.concat(missing, ", "))
-else
-	local source = env.OrientM7Part1 .. env.OrientM7Part2 .. env.OrientM7Part3
-	pcall(function()
-		if not isfolder("Orient") then makefolder("Orient") end
-		writefile("Orient/OrientHub.lua", source)
-	end)
-	local run, problem = loadstring(source)
-	if not run then
-		say("Could not join the parts, copy them again. " .. tostring(problem))
-	else
-		run()
-	end
-end
-end
--- Orient, part 3 of 3. Execute all three, in any order, or paste them one after another.
-do
-local env = (getgenv and getgenv()) or shared
-env.OrientM7Part3 = [====[
 
 local nextCheck, nextWarning = 0, 0
 connect(RunService.Heartbeat, function()
@@ -1831,7 +1860,67 @@ connect(RunService.Heartbeat, function()
 	end
 	if gun and autoGrab.on and not grabbing then task.spawn(grabGun) end
 end)
-print("[SN] MM2 tab ready")
+section("ESCAPE")
+local escape = toggle("Escape murderer")
+local nextEscape = 0
+connect(RunService.Heartbeat, function()
+	if not escape.on or grabbing or os.clock() < nextEscape then return end
+	nextEscape = os.clock() + 0.2
+	local c, h, r = body()
+	if not r or h.Health <= 0 or roleOf(player) == ROLES.Knife then return end
+	local threat
+	for _, p in ipairs(Players:GetPlayers()) do
+		if p ~= player and p.Character and roleOf(p) == ROLES.Knife then threat = p.Character:FindFirstChild("HumanoidRootPart") end
+	end
+	if not threat or (threat.Position - r.Position).Magnitude > warnDistance.n then return end
+	-- Coins only exist inside the round map, so they are safe places to jump to.
+	local container, best, far = inMap("CoinContainer"), nil, warnDistance.n + 10
+	for _, coin in ipairs(container and container:GetChildren() or {}) do
+		if coin.Name == "Coin_Server" then
+			local distance = (coin.Position - threat.Position).Magnitude
+			if distance > far then best, far = coin, distance end
+		end
+	end
+	if not best then return end
+	nextEscape = os.clock() + 2
+	c:PivotTo(best.CFrame + Vector3.new(0, 3, 0))
+	r.AssemblyLinearVelocity = Vector3.new()
+	notify("Escaped the murderer")
+end)
+]====]
+
+local function say(text)
+	print("[Orient] " .. text)
+	pcall(function()
+		game:GetService("StarterGui"):SetCore("SendNotification", { Title = "Orient", Text = text, Duration = 5 })
+	end)
+end
+
+local missing = {}
+for i = 1, 3 do
+	if not env["OrientM8Part" .. i] then table.insert(missing, i) end
+end
+if #missing > 0 then
+	say("Part 2 ready. Still needed: " .. table.concat(missing, ", "))
+else
+	local source = env.OrientM8Part1 .. env.OrientM8Part2 .. env.OrientM8Part3
+	pcall(function()
+		if not isfolder("Orient") then makefolder("Orient") end
+		writefile("Orient/OrientHub.lua", source)
+	end)
+	local run, problem = loadstring(source)
+	if not run then
+		say("Could not join the parts, copy them again. " .. tostring(problem))
+	else
+		run()
+	end
+end
+end
+-- Orient, part 3 of 3. Execute all three, in any order, or paste them one after another.
+do
+local env = (getgenv and getgenv()) or shared
+env.OrientM8Part3 = [====[
+
 end)()
 
 ;(function()
@@ -2279,6 +2368,24 @@ local function openChest()
 	return true
 end
 
+section("SAFETY")
+local retreat = toggle("Retreat to camp when hurt")
+local retreatAt = value("Retreat below health %", 35, 10, 90)
+task.spawn(function()
+	while gui.Parent do
+		local _, humanoid, root = body()
+		local fire = campObject("MainFire")
+		if retreat.on and root and fire and humanoid.Health > 0 and humanoid.Health / humanoid.MaxHealth * 100 < retreatAt.n then
+			local spot = fire:GetPivot().Position
+			if (root.Position - spot).Magnitude > 30 then
+				goTo(spot + Vector3.new(0, 6, 10))
+				notify("Low health, back at camp")
+			end
+		end
+		task.wait(0.5)
+	end
+end)
+
 task.spawn(function()
 	while gui.Parent do
 		local _, humanoid = body()
@@ -2567,6 +2674,33 @@ task.spawn(function()
 	end
 end)
 
+section("ALERTS")
+local alert = toggle("Rare egg alert")
+local told = {}
+task.spawn(function()
+	while gui.Parent do
+		if alert.on then
+			local ok, problem = pcall(function()
+				local found = {}
+				for _, area in ipairs(fieldEggs()) do
+					for _, egg in ipairs(area) do
+						local mutation = egg.Mutations and egg.Mutations[1] or egg.BaseMutation
+						if mutation and not told[egg.Uid] then
+							told[egg.Uid] = true
+							table.insert(found, tostring(mutation) .. " in " .. area.name)
+						end
+					end
+				end
+				if #found > 0 then notify(found[1] .. (#found > 1 and " +" .. (#found - 1) .. " more" or "")) end
+			end)
+			if not ok then warn("[Orient] egg alert: " .. tostring(problem)) end
+		else
+			told = {}
+		end
+		task.wait(3)
+	end
+end)
+
 local marks = {}
 task.spawn(function()
 	while gui.Parent and workspace.Terrain do
@@ -2613,9 +2747,9 @@ end)()
 ;(function()
 -- Games with their own tab. Anywhere else this list is shown instead.
 local GAMES = {
-	{ id = 142823291, name = "Murder Mystery 2", about = "Role ESP, murderer warning, gun ESP and grab, coin collector" },
-	{ id = 126509999114328, name = "99 Nights in the Forest", about = "Auto campfire, eat, scrap, chests, auras, bring, ESP. Join a match, not the lobby." },
-	{ id = 107778070777162, name = "Steal An Egg", about = "Auto upgrades and hatch, instant steal button, walk home, egg ESP" },
+	{ id = 142823291, name = "Murder Mystery 2", about = "Role ESP, murderer warning, gun ESP and grab, coin collector, escape murderer" },
+	{ id = 126509999114328, name = "99 Nights in the Forest", about = "Auto campfire, eat, scrap, chests, auras, bring, ESP, retreat. Join a match, not the lobby." },
+	{ id = 107778070777162, name = "Steal An Egg", about = "Auto upgrades and hatch, instant steal button, walk home, egg ESP, rare alert" },
 }
 for _, entry in ipairs(GAMES) do
 	if game.PlaceId == entry.id then return end
@@ -2630,6 +2764,99 @@ for _, entry in ipairs(GAMES) do
 		TextSize = 11, TextColor3 = TEXT, TextWrapped = true, TextXAlignment = Enum.TextXAlignment.Left, Text = entry.about,
 	}, info)
 end
+end)()
+
+;(function()
+page = tabs.Move.page
+section("TIME")
+local history = {}
+local rewind
+rewind = toggle("Rewind (last 10s)")
+local sinceSample = 0
+connect(RunService.Heartbeat, function(dt)
+	local c, h, r = body()
+	if not r or h.Health <= 0 then history = {} return end
+	sinceSample = sinceSample + dt
+	if rewind.on then
+		if sinceSample < 0.04 then return end
+		sinceSample = 0
+		local step = table.remove(history)
+		if not step then rewind.set(false) return end
+		c:PivotTo(step)
+		r.AssemblyLinearVelocity = Vector3.new()
+	elseif sinceSample >= 0.1 then
+		sinceSample = 0
+		table.insert(history, c:GetPivot())
+		if #history > 100 then table.remove(history, 1) end
+	end
+end)
+
+page = tabs.ESP.page
+section("RADAR")
+local panel = new("Frame", {
+	AnchorPoint = Vector2.new(1, 0), Position = UDim2.new(1, -10, 0, 60), Size = UDim2.fromOffset(130, 130),
+	BackgroundColor3 = BG, BackgroundTransparency = 0.25, Visible = false, ClipsDescendants = true,
+}, gui)
+round(panel, 65)
+new("UIStroke", { Color = ACCENT, Thickness = 2 }, panel)
+local function dot(color, size)
+	local d = new("Frame", { AnchorPoint = Vector2.new(0.5, 0.5), Position = UDim2.fromScale(0.5, 0.5), Size = UDim2.fromOffset(size, size), BackgroundColor3 = color, BorderSizePixel = 0 }, panel)
+	round(d, size)
+	return d
+end
+dot(TEXT, 8)
+local dots = {}
+local radar = toggle("Player radar", function() panel.Visible = true end, function() panel.Visible = false end)
+local radarRange = value("Radar range", 150, 50, 600)
+connect(Players.PlayerRemoving, function(p)
+	if dots[p] then dots[p]:Destroy() dots[p] = nil end
+end)
+connect(RunService.RenderStepped, function()
+	if not radar.on then return end
+	local _, _, myRoot = body()
+	local look = workspace.CurrentCamera.CFrame.LookVector
+	local length = math.sqrt(look.X * look.X + look.Z * look.Z)
+	for _, p in ipairs(Players:GetPlayers()) do
+		if p ~= player then
+			local other = p.Character and p.Character:FindFirstChild("HumanoidRootPart")
+			local d = dots[p]
+			if not other or not myRoot or length < 0.01 then
+				if d then d.Visible = false end
+			else
+				if not d then d = dot(ACCENT, 7) dots[p] = d end
+				local fx, fz = look.X / length, look.Z / length
+				local dx, dz = other.Position.X - myRoot.Position.X, other.Position.Z - myRoot.Position.Z
+				-- Up on the radar is where the camera looks.
+				local x, y = (-dx * fz + dz * fx) / radarRange.n, -(dx * fx + dz * fz) / radarRange.n
+				local far = math.max(math.sqrt(x * x + y * y), 1)
+				d.Position = UDim2.fromScale(0.5 + 0.45 * x / far, 0.5 + 0.45 * y / far)
+				d.Visible = true
+			end
+		end
+	end
+end)
+
+page = tabs.Places.page
+section("SERVERS")
+local hopping = false
+action("Server hop", function()
+	if hopping then return end
+	hopping = true
+	task.spawn(function()
+		local ok, problem = pcall(function()
+			local body_ = game:HttpGet("https://games.roblox.com/v1/games/" .. game.PlaceId .. "/servers/Public?sortOrder=Desc&limit=100")
+			local choices = {}
+			for _, server in ipairs(game:GetService("HttpService"):JSONDecode(body_).data) do
+				if server.id ~= game.JobId and server.playing < server.maxPlayers then table.insert(choices, server.id) end
+			end
+			if #choices == 0 then notify("No other server found") return end
+			notify("Joining another server")
+			TeleportService:TeleportToPlaceInstance(game.PlaceId, choices[math.random(#choices)], player)
+		end)
+		hopping = false
+		if not ok then warn("[Orient] server hop: " .. tostring(problem)) notify("Server hop failed") end
+	end)
+end)
 end)()
 
 -- SHORTCUT BUTTONS: the player picks which toggles get an on-screen button.
@@ -2783,10 +3010,11 @@ end
 
 -- WHAT'S NEW
 do
-	local VERSION = "2.9"
+	local VERSION = "3.0"
 	local NEWS = table.concat({
-		"- Steal An Egg tab",
-		"- Auto upgrades and hatch, egg ESP",
+		"- Bouncy menu when you drag it",
+		"- Rewind, player radar, server hop",
+		"- New: MM2 escape, 99 Nights retreat, egg alert",
 		"- Your saved configs are kept",
 	}, "\n")
 	local popup
@@ -2851,7 +3079,7 @@ showTab("Home")
 playIntro(function()
 	if not gui.Parent then return end
 	setOpen(true)
-	notify("Orient 2.9 loaded")
+	notify("Orient 3.0 loaded")
 end)
 if settings.autoExecute then autoExecute.set(true) end
 if type(settings.autoload) == "string" then
@@ -2871,12 +3099,12 @@ end
 
 local missing = {}
 for i = 1, 3 do
-	if not env["OrientM7Part" .. i] then table.insert(missing, i) end
+	if not env["OrientM8Part" .. i] then table.insert(missing, i) end
 end
 if #missing > 0 then
 	say("Part 3 ready. Still needed: " .. table.concat(missing, ", "))
 else
-	local source = env.OrientM7Part1 .. env.OrientM7Part2 .. env.OrientM7Part3
+	local source = env.OrientM8Part1 .. env.OrientM8Part2 .. env.OrientM8Part3
 	pcall(function()
 		if not isfolder("Orient") then makefolder("Orient") end
 		writefile("Orient/OrientHub.lua", source)
