@@ -1,7 +1,7 @@
 -- Orient, part 1 of 3. Execute all three, in any order, or paste them one after another.
 do
 local env = (getgenv and getgenv()) or shared
-env.OrientM5Part1 = [====[
+env.OrientM6Part1 = [====[
 print("[Orient] starting")
 if not game:IsLoaded() then game.Loaded:Wait() end
 local Players = game:GetService("Players")
@@ -473,39 +473,6 @@ local fly = toggle("Fly", nil, function()
 	local _, _, r = body()
 	if r then r.AssemblyLinearVelocity = Vector3.new() end
 end)
-]====]
-
-local function say(text)
-	print("[Orient] " .. text)
-	pcall(function()
-		game:GetService("StarterGui"):SetCore("SendNotification", { Title = "Orient", Text = text, Duration = 5 })
-	end)
-end
-
-local missing = {}
-for i = 1, 3 do
-	if not env["OrientM5Part" .. i] then table.insert(missing, i) end
-end
-if #missing > 0 then
-	say("Part 1 ready. Still needed: " .. table.concat(missing, ", "))
-else
-	local source = env.OrientM5Part1 .. env.OrientM5Part2 .. env.OrientM5Part3
-	pcall(function()
-		if not isfolder("Orient") then makefolder("Orient") end
-		writefile("Orient/OrientHub.lua", source)
-	end)
-	local run, problem = loadstring(source)
-	if not run then
-		say("Could not join the parts, copy them again. " .. tostring(problem))
-	else
-		run()
-	end
-end
-end
--- Orient, part 2 of 3. Execute all three, in any order, or paste them one after another.
-do
-local env = (getgenv and getgenv()) or shared
-env.OrientM5Part2 = [====[
 local upHeld, downHeld = false, false
 section("MOVEMENT")
 local collided = {}
@@ -651,6 +618,39 @@ local function enemyOf(character)
 	if not h or h.Health <= 0 or character:FindFirstChildOfClass("ForceField") then return nil end
 	return p
 end
+]====]
+
+local function say(text)
+	print("[Orient] " .. text)
+	pcall(function()
+		game:GetService("StarterGui"):SetCore("SendNotification", { Title = "Orient", Text = text, Duration = 5 })
+	end)
+end
+
+local missing = {}
+for i = 1, 3 do
+	if not env["OrientM6Part" .. i] then table.insert(missing, i) end
+end
+if #missing > 0 then
+	say("Part 1 ready. Still needed: " .. table.concat(missing, ", "))
+else
+	local source = env.OrientM6Part1 .. env.OrientM6Part2 .. env.OrientM6Part3
+	pcall(function()
+		if not isfolder("Orient") then makefolder("Orient") end
+		writefile("Orient/OrientHub.lua", source)
+	end)
+	local run, problem = loadstring(source)
+	if not run then
+		say("Could not join the parts, copy them again. " .. tostring(problem))
+	else
+		run()
+	end
+end
+end
+-- Orient, part 2 of 3. Execute all three, in any order, or paste them one after another.
+do
+local env = (getgenv and getgenv()) or shared
+env.OrientM6Part2 = [====[
 local function clearSight(camera, head)
 	local params = RaycastParams.new()
 	params.FilterType = Enum.RaycastFilterType.Exclude
@@ -1331,39 +1331,6 @@ repeat task.wait() until game:IsLoaded()
 local ok, settings = pcall(function()
 	return game:GetService("HttpService"):JSONDecode(readfile("Orient/settings.json"))
 end)
-]====]
-
-local function say(text)
-	print("[Orient] " .. text)
-	pcall(function()
-		game:GetService("StarterGui"):SetCore("SendNotification", { Title = "Orient", Text = text, Duration = 5 })
-	end)
-end
-
-local missing = {}
-for i = 1, 3 do
-	if not env["OrientM5Part" .. i] then table.insert(missing, i) end
-end
-if #missing > 0 then
-	say("Part 2 ready. Still needed: " .. table.concat(missing, ", "))
-else
-	local source = env.OrientM5Part1 .. env.OrientM5Part2 .. env.OrientM5Part3
-	pcall(function()
-		if not isfolder("Orient") then makefolder("Orient") end
-		writefile("Orient/OrientHub.lua", source)
-	end)
-	local run, problem = loadstring(source)
-	if not run then
-		say("Could not join the parts, copy them again. " .. tostring(problem))
-	else
-		run()
-	end
-end
-end
--- Orient, part 3 of 3. Execute all three, in any order, or paste them one after another.
-do
-local env = (getgenv and getgenv()) or shared
-env.OrientM5Part3 = [====[
 if not ok or not settings.autoExecute then return end
 local got, source = pcall(function() return game:HttpGet("]==] .. URL .. [==[") end)
 if not got then got, source = pcall(readfile, "Orient/OrientHub.lua") end
@@ -1591,6 +1558,39 @@ action("Make config", function()
 		notify("Saved " .. name)
 	end
 end)
+]====]
+
+local function say(text)
+	print("[Orient] " .. text)
+	pcall(function()
+		game:GetService("StarterGui"):SetCore("SendNotification", { Title = "Orient", Text = text, Duration = 5 })
+	end)
+end
+
+local missing = {}
+for i = 1, 3 do
+	if not env["OrientM6Part" .. i] then table.insert(missing, i) end
+end
+if #missing > 0 then
+	say("Part 2 ready. Still needed: " .. table.concat(missing, ", "))
+else
+	local source = env.OrientM6Part1 .. env.OrientM6Part2 .. env.OrientM6Part3
+	pcall(function()
+		if not isfolder("Orient") then makefolder("Orient") end
+		writefile("Orient/OrientHub.lua", source)
+	end)
+	local run, problem = loadstring(source)
+	if not run then
+		say("Could not join the parts, copy them again. " .. tostring(problem))
+	else
+		run()
+	end
+end
+end
+-- Orient, part 3 of 3. Execute all three, in any order, or paste them one after another.
+do
+local env = (getgenv and getgenv()) or shared
+env.OrientM6Part3 = [====[
 
 section("SELECTED CONFIG")
 local function needSelected()
@@ -1911,6 +1911,436 @@ action("Teleport to next player", function()
 end)
 end)()
 
+;(function()
+if game.PlaceId ~= 126509999114328 then return end
+-- Object and remote names read from a live match, place version 747.
+local Storage = game:GetService("ReplicatedStorage")
+local RED, GREEN, GOLD, ORANGE = Color3.fromRGB(255, 70, 60), Color3.fromRGB(80, 230, 110), Color3.fromRGB(255, 210, 60), Color3.fromRGB(255, 140, 40)
+local GREY, CYAN = Color3.fromRGB(190, 200, 210), Color3.fromRGB(80, 220, 255)
+local function remote(name)
+	local folder = Storage:FindFirstChild("RemoteEvents")
+	local found = folder and folder:FindFirstChild(name)
+	if not found then error("remote missing: " .. name) end
+	return found
+end
+local function mapPart(name)
+	local map = workspace:FindFirstChild("Map")
+	return map and map:FindFirstChild(name)
+end
+local function campObject(name)
+	local camp = mapPart("Campground")
+	return camp and camp:FindFirstChild(name)
+end
+local function items()
+	local folder = workspace:FindFirstChild("Items")
+	return folder and folder:GetChildren() or {}
+end
+local function partOf(model) return model.PrimaryPart or model:FindFirstChildWhichIsA("BasePart", true) end
+local function has(item, attribute) return item:GetAttribute(attribute) ~= nil end
+
+local skip = setmetatable({}, { __mode = "k" })
+local function nearest(from, wanted)
+	local best, bestDistance
+	for _, item in ipairs(items()) do
+		local part = (skip[item] or 0) < os.clock() and wanted(item) and partOf(item)
+		if part then
+			local distance = (part.Position - from).Magnitude
+			if not bestDistance or distance < bestDistance then best, bestDistance = item, distance end
+		end
+	end
+	return best
+end
+
+-- The server hands over an item while it is being dragged, so it can be placed anywhere.
+local function place(item, position)
+	if not item.PrimaryPart then return false end
+	remote("RequestStartDraggingItem"):FireServer(item)
+	task.wait(0.15)
+	item:PivotTo(CFrame.new(position))
+	item.PrimaryPart.AssemblyLinearVelocity = Vector3.new()
+	task.wait(0.15)
+	remote("StopDraggingItem"):FireServer(item)
+	return true
+end
+-- Eating and opening only work up close, so go there and come back.
+local function visit(position, work)
+	local c = body()
+	if not c then return end
+	local home = c:GetPivot()
+	c:PivotTo(CFrame.new(position))
+	task.wait(1)
+	local ok, problem = pcall(work)
+	if c.Parent then c:PivotTo(home) end
+	if not ok then error(problem) end
+end
+
+local busy = false
+local function exclusive(name, work)
+	if busy then return false end
+	busy = true
+	local ok, problem = pcall(work)
+	busy = false
+	if not ok then warn("[Orient] " .. name .. ": " .. tostring(problem)) end
+	return true
+end
+
+local function isFuel(item) return has(item, "BurnFuel") end
+local function isFood(item) return has(item, "RestoreHunger") and not has(item, "Cookable") end
+local function isScrap(item) return has(item, "Scrappable") and not has(item, "BurnFuel") end
+local function isChest(item)
+	return item:GetAttribute("Interaction") == "ItemChest" and not item:GetAttribute("Locked")
+		and not item:GetAttribute(player.UserId .. "Opened")
+end
+
+local function firePercent()
+	local fire = campObject("MainFire")
+	local left, target = fire and fire:GetAttribute("FuelRemaining"), fire and fire:GetAttribute("FuelTarget")
+	if not left or not target or target <= 0 then return nil end
+	return left / target * 100
+end
+
+addTab("99N")
+section("CAMP")
+local autoFire = toggle("Auto campfire")
+local keepAt = value("Keep fire at %", 80, 10, 100)
+local bigFuel = toggle("Burn fuel cans and oil")
+local autoCook = toggle("Auto cook")
+local autoScrap = toggle("Auto scrap")
+
+section("SURVIVAL")
+local autoEat = toggle("Auto eat")
+local eatBelow = value("Eat below hunger", 100, 20, 200)
+local autoChest = toggle("Auto open chests")
+
+section("AURA")
+local chop = toggle("Chop aura")
+local fight = toggle("Creature aura")
+local reach = value("Aura range", 18, 8, 40)
+
+section("BRING")
+local function bring(label, wanted)
+	action(label, function()
+		task.spawn(function()
+			local free = exclusive(label, function()
+				local _, _, root = body()
+				if not root then return end
+				local spot, moved, done = root.CFrame * CFrame.new(0, 3, -6), 0, {}
+				while moved < 10 do
+					local item = nearest(root.Position, function(i) return not done[i] and wanted(i) end)
+					if not item then break end
+					done[item] = true
+					if place(item, spot.Position) then moved = moved + 1 end
+					task.wait(0.2)
+				end
+				notify(label .. ": " .. moved)
+			end)
+			if not free then notify("Another task is running, try again") end
+		end)
+	end)
+end
+bring("Bring fuel", function(i) return isFuel(i) and (bigFuel.on or i:GetAttribute("BurnFuel") <= 100) end)
+bring("Bring food", function(i) return has(i, "RestoreHunger") end)
+bring("Bring scrap", isScrap)
+
+section("TELEPORT")
+local function goTo(position)
+	local c = body()
+	if c then c:PivotTo(CFrame.new(position)) end
+end
+action("Go to camp", function()
+	local fire = campObject("MainFire")
+	if not fire then notify("Camp not found") return end
+	goTo(fire:GetPivot().Position + Vector3.new(0, 6, 10))
+end)
+action("Go to next chest", function()
+	local _, _, root = body()
+	local chest = root and nearest(root.Position, isChest)
+	if not chest then notify("No closed chest loaded") return end
+	goTo(partOf(chest).Position + Vector3.new(0, 6, 4))
+	skip[chest] = os.clock() + 30
+end)
+local function lostKids()
+	local folder, found = mapPart("MissingKids"), {}
+	for name, spot in pairs(folder and folder:GetAttributes() or {}) do
+		if typeof(spot) == "Vector3" then table.insert(found, { name = name, spot = spot }) end
+	end
+	table.sort(found, function(a, b) return a.name < b.name end)
+	return found
+end
+local kidIndex = 0
+action("Go to next lost kid", function()
+	local kids = lostKids()
+	if #kids == 0 then notify("No lost kid positions") return end
+	kidIndex = kidIndex % #kids + 1
+	goTo(kids[kidIndex].spot + Vector3.new(0, 12, 0))
+	notify(kids[kidIndex].name)
+end)
+
+section("ESP")
+local marks = {}
+local function clearMarks()
+	for key, mark in pairs(marks) do
+		mark.gui:Destroy()
+		if mark.anchor then mark.anchor:Destroy() end
+		marks[key] = nil
+	end
+end
+local kinds = {
+	{ "Chest ESP", isChest, GOLD },
+	{ "Fuel ESP", isFuel, ORANGE },
+	{ "Food ESP", function(i) return has(i, "RestoreHunger") end, GREEN },
+	{ "Scrap ESP", isScrap, GREY },
+	{ "Tool and ammo ESP", function(i)
+		local use = i:GetAttribute("Interaction")
+		return use == "Tool" or use == "Armour" or has(i, "RifleAmmo")
+	end, CYAN },
+}
+for _, kind in ipairs(kinds) do kind.switch = toggle(kind[1]) end
+local creatureEsp = toggle("Creature ESP")
+local kidEsp = toggle("Lost kid ESP")
+local espRange = value("ESP distance", 600, 100, 2000)
+local readout = new("TextLabel", {
+	Position = UDim2.new(0, 10, 1, -54), Size = UDim2.fromOffset(250, 22), BackgroundColor3 = BG, BackgroundTransparency = 0.2,
+	Font = Enum.Font.Code, TextSize = 12, TextColor3 = TEXT, Visible = false,
+}, gui)
+round(readout, 6)
+local camp = toggle("Fire and hunger readout", function() readout.Visible = true end, function() readout.Visible = false end)
+
+local function creatures()
+	local folder, found = workspace:FindFirstChild("Characters"), {}
+	for _, npc in ipairs(folder and folder:GetChildren() or {}) do
+		local root = npc:FindFirstChild("HumanoidRootPart")
+		local humanoid = npc:FindFirstChild("NPC")
+		if root and (has(npc, "AttackDamage") or has(npc, "CanBeTamed")) and not Players:GetPlayerFromCharacter(npc)
+			and not (humanoid and humanoid:IsA("Humanoid") and humanoid.Health <= 0) then
+			table.insert(found, { model = npc, root = root })
+		end
+	end
+	return found
+end
+
+local function refreshEsp()
+	local _, _, myRoot = body()
+	if not myRoot then clearMarks() return end
+	local wanted = {}
+	local function want(key, adornee, spot, text, color)
+		local distance = (spot - myRoot.Position).Magnitude
+		if distance <= espRange.n then
+			table.insert(wanted, { key = key, adornee = adornee, spot = spot, text = text .. " " .. math.floor(distance), color = color, distance = distance })
+		end
+	end
+	for _, item in ipairs(items()) do
+		for _, kind in ipairs(kinds) do
+			if kind.switch.on and kind[2](item) then
+				local part = partOf(item)
+				if part then want(item, part, part.Position, item.Name, kind[3]) end
+				break
+			end
+		end
+	end
+	if creatureEsp.on then
+		for _, npc in ipairs(creatures()) do want(npc.model, npc.root, npc.root.Position, npc.model.Name, RED) end
+	end
+	if kidEsp.on then
+		for _, kid in ipairs(lostKids()) do want(kid.name, nil, kid.spot, kid.name, CYAN) end
+	end
+	table.sort(wanted, function(a, b) return a.distance < b.distance end)
+	local keep = {}
+	for i = 1, math.min(#wanted, 80) do
+		local w = wanted[i]
+		keep[w.key] = true
+		local mark = marks[w.key]
+		if not mark then
+			mark = {}
+			local adornee = w.adornee
+			if not adornee then
+				mark.anchor = new("Attachment", {}, workspace.Terrain)
+				mark.anchor.WorldPosition = w.spot
+				adornee = mark.anchor
+			end
+			mark.gui = new("BillboardGui", { Size = UDim2.fromOffset(160, 18), AlwaysOnTop = true, Adornee = adornee }, espLayer)
+			mark.label = new("TextLabel", { Size = UDim2.fromScale(1, 1), BackgroundTransparency = 1, Font = Enum.Font.GothamBold, TextSize = 12, TextStrokeTransparency = 0 }, mark.gui)
+			marks[w.key] = mark
+		end
+		mark.label.Text, mark.label.TextColor3 = w.text, w.color
+	end
+	for key, mark in pairs(marks) do
+		if not keep[key] then
+			mark.gui:Destroy()
+			if mark.anchor then mark.anchor:Destroy() end
+			marks[key] = nil
+		end
+	end
+end
+
+local function bestAxe()
+	local inventory = player:FindFirstChild("Inventory")
+	local best, damage
+	for _, tool in ipairs(inventory and inventory:GetChildren() or {}) do
+		local d = tool.Name:find("Axe") and (tool:GetAttribute("WeaponResourceDamage") or 0)
+		if d and (not damage or d > damage) then best, damage = tool, d end
+	end
+	return best
+end
+local hitCount = 1000000 + math.floor(os.clock() * 1000) % 1000000
+local function hit(target, axe, root)
+	hitCount = hitCount + 1
+	local id = hitCount .. "_" .. player.UserId
+	task.spawn(function()
+		pcall(function() remote("ToolDamageObject"):InvokeServer(target, axe, id, root.CFrame, false) end)
+	end)
+end
+local trees, treesAt = {}, 0
+local function swing()
+	local _, humanoid, root = body()
+	local axe = root and bestAxe()
+	if not axe or humanoid.Health <= 0 then return end
+	local left = 6
+	if fight.on then
+		for _, npc in ipairs(creatures()) do
+			if left > 0 and not has(npc.model, "Owner") and (npc.root.Position - root.Position).Magnitude <= reach.n then
+				hit(npc.model, axe, root)
+				left = left - 1
+			end
+		end
+	end
+	if chop.on then
+		if os.clock() > treesAt then
+			trees, treesAt = {}, os.clock() + 5
+			for _, name in ipairs({ "Foliage", "Landmarks" }) do
+				local folder = mapPart(name)
+				for _, model in ipairs(folder and folder:GetChildren() or {}) do
+					if model:GetAttribute("Resource") == "Tree" then table.insert(trees, model) end
+				end
+			end
+		end
+		for _, tree in ipairs(trees) do
+			if left > 0 and tree.Parent and (tree:GetPivot().Position - root.Position).Magnitude <= reach.n then
+				hit(tree, axe, root)
+				left = left - 1
+			end
+		end
+	end
+end
+
+local function feed()
+	local percent, fire = firePercent(), campObject("MainFire")
+	if not percent or percent >= keepAt.n then return false end
+	local item = nearest(fire:GetPivot().Position, function(i) return isFuel(i) and (bigFuel.on or i:GetAttribute("BurnFuel") <= 100) end)
+	if not item then return false end
+	skip[item] = os.clock() + 30
+	return place(item, fire:GetPivot().Position + Vector3.new(0, 12, 0))
+end
+local function cook()
+	local fire = campObject("MainFire")
+	if not fire or (fire:GetAttribute("FuelRemaining") or 0) <= 0 then return false end
+	local item = nearest(fire:GetPivot().Position, function(i) return has(i, "Cookable") end)
+	if not item then return false end
+	skip[item] = os.clock() + 30
+	if not place(item, fire:GetPivot().Position + Vector3.new(4, 4, 0)) then return false end
+	task.wait(1)
+	remote("RequestCookItem"):FireServer(fire, item)
+	return true
+end
+local function scrap()
+	local scrapper = campObject("Scrapper")
+	local item = scrapper and nearest(scrapper:GetPivot().Position, isScrap)
+	if not item then return false end
+	skip[item] = os.clock() + 30
+	return place(item, scrapper:GetPivot().Position + Vector3.new(0, 10, 0))
+end
+local function eat()
+	local hunger = player:GetAttribute("Hunger")
+	if not hunger or hunger >= eatBelow.n then return false end
+	local _, _, root = body()
+	local food = root and nearest(root.Position, isFood)
+	local temp = Storage:FindFirstChild("TempStorage")
+	if not food or not temp then return false end
+	skip[food] = os.clock() + 60
+	visit(partOf(food).Position + Vector3.new(0, 4, 2), function()
+		local home = food.Parent
+		if not home then return end
+		-- The game's own client parks the food here while the server decides.
+		food.Parent = temp
+		local ok, answer = pcall(function() return remote("RequestConsumeItem"):InvokeServer(food) end)
+		if not (ok and type(answer) == "table" and answer.Success) and food.Parent == temp then food.Parent = home end
+	end)
+	return true
+end
+local function openChest()
+	local _, _, root = body()
+	local chest = root and nearest(root.Position, isChest)
+	if not chest then return false end
+	skip[chest] = os.clock() + 60
+	visit(partOf(chest).Position + Vector3.new(0, 5, 4), function()
+		remote("RequestOpenItemChest"):FireServer(chest)
+		task.wait(1)
+	end)
+	return true
+end
+
+task.spawn(function()
+	while gui.Parent do
+		local _, humanoid = body()
+		if humanoid and humanoid.Health > 0 then
+			exclusive("auto", function()
+				if autoEat.on and eat() then return end
+				if autoFire.on and feed() then return end
+				if autoCook.on and cook() then return end
+				if autoScrap.on and scrap() then return end
+				if autoChest.on then openChest() end
+			end)
+		end
+		task.wait(0.8)
+	end
+end)
+task.spawn(function()
+	while gui.Parent do
+		if (chop.on or fight.on) and not busy then
+			local ok, problem = pcall(swing)
+			if not ok then warn("[Orient] aura: " .. tostring(problem)) end
+		end
+		local axe = bestAxe()
+		task.wait(math.max(axe and axe:GetAttribute("ToolCooldown") or 0.6, 0.4))
+	end
+end)
+task.spawn(function()
+	while gui.Parent do
+		local ok, problem = pcall(function()
+			refreshEsp()
+			if camp.on then
+				local percent = firePercent()
+				readout.Text = "fire " .. (percent and math.floor(percent) .. "%" or "?") .. "  |  hunger " .. math.floor(player:GetAttribute("Hunger") or 0)
+			end
+		end)
+		if not ok then warn("[Orient] esp: " .. tostring(problem)) end
+		task.wait(0.5)
+	end
+	clearMarks()
+end)
+end)()
+
+;(function()
+-- Games with their own tab. Anywhere else this list is shown instead.
+local GAMES = {
+	{ id = 142823291, name = "Murder Mystery 2", about = "Role ESP, murderer warning, gun ESP and grab, coin collector" },
+	{ id = 126509999114328, name = "99 Nights in the Forest", about = "Auto campfire, eat, scrap, chests, auras, bring, ESP. Join a match, not the lobby." },
+}
+for _, entry in ipairs(GAMES) do
+	if game.PlaceId == entry.id then return end
+end
+addTab("Specific")
+section("GAMES WITH THEIR OWN TAB")
+for _, entry in ipairs(GAMES) do
+	action(entry.name, function() notify("Join " .. entry.name .. " and run Orient there") end)
+	local info = row("Frame", { Label = entry.name .. " info" }, 42)
+	new("TextLabel", {
+		Position = UDim2.fromOffset(10, 0), Size = UDim2.new(1, -20, 1, 0), BackgroundTransparency = 1, Font = Enum.Font.Gotham,
+		TextSize = 11, TextColor3 = TEXT, TextWrapped = true, TextXAlignment = Enum.TextXAlignment.Left, Text = entry.about,
+	}, info)
+end
+end)()
+
 -- SHORTCUT BUTTONS: the player picks which toggles get an on-screen button.
 do
 	local MAX = 10
@@ -2062,11 +2492,10 @@ end
 
 -- WHAT'S NEW
 do
-	local VERSION = "2.7"
+	local VERSION = "2.8"
 	local NEWS = table.concat({
-		"- New intro screen",
-		"- Slow fall, wall climb, X-ray walls",
-		"- Speed and position, teleport to next player",
+		"- 99 Nights tab: auto campfire and more",
+		"- Specific tab: games with their own features",
 		"- Your saved configs are kept",
 	}, "\n")
 	local popup
@@ -2131,7 +2560,7 @@ showTab("Home")
 playIntro(function()
 	if not gui.Parent then return end
 	setOpen(true)
-	notify("Orient 2.7 loaded")
+	notify("Orient 2.8 loaded")
 end)
 if settings.autoExecute then autoExecute.set(true) end
 if type(settings.autoload) == "string" then
@@ -2151,12 +2580,12 @@ end
 
 local missing = {}
 for i = 1, 3 do
-	if not env["OrientM5Part" .. i] then table.insert(missing, i) end
+	if not env["OrientM6Part" .. i] then table.insert(missing, i) end
 end
 if #missing > 0 then
 	say("Part 3 ready. Still needed: " .. table.concat(missing, ", "))
 else
-	local source = env.OrientM5Part1 .. env.OrientM5Part2 .. env.OrientM5Part3
+	local source = env.OrientM6Part1 .. env.OrientM6Part2 .. env.OrientM6Part3
 	pcall(function()
 		if not isfolder("Orient") then makefolder("Orient") end
 		writefile("Orient/OrientHub.lua", source)
