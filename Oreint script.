@@ -1,7 +1,7 @@
 -- Orient, part 1 of 3. Execute all three, in any order, or paste them one after another.
 do
 local env = (getgenv and getgenv()) or shared
-env.OrientM11Part1 = [====[
+env.OrientM12Part1 = [====[
 print("[Orient] starting")
 if not game:IsLoaded() then game.Loaded:Wait() end
 local Players = game:GetService("Players")
@@ -301,7 +301,6 @@ local function row(class, props, height)
 		o.MouseEnter:Connect(function() tween(o, { BackgroundColor3 = Color3.fromRGB(52, 32, 36) }) end)
 		o.MouseLeave:Connect(function() tween(o, { BackgroundColor3 = CARD }) end)
 		o.Activated:Connect(function()
-			playSfx("click")
 			o.BackgroundColor3 = ACCENT
 			tween(o, { BackgroundColor3 = CARD }, 0.3)
 		end)
@@ -1148,39 +1147,6 @@ local function watchDeath(character)
 		end)
 	end
 end
-]====]
-
-local function say(text)
-	print("[Orient] " .. text)
-	pcall(function()
-		game:GetService("StarterGui"):SetCore("SendNotification", { Title = "Orient", Text = text, Duration = 5 })
-	end)
-end
-
-local missing = {}
-for i = 1, 3 do
-	if not env["OrientM11Part" .. i] then table.insert(missing, i) end
-end
-if #missing > 0 then
-	say("Part 1 ready. Still needed: " .. table.concat(missing, ", "))
-else
-	local source = env.OrientM11Part1 .. env.OrientM11Part2 .. env.OrientM11Part3
-	pcall(function()
-		if not isfolder("Orient") then makefolder("Orient") end
-		writefile("Orient/OrientHub.lua", source)
-	end)
-	local run, problem = loadstring(source)
-	if not run then
-		say("Could not join the parts, copy them again. " .. tostring(problem))
-	else
-		run()
-	end
-end
-end
--- Orient, part 2 of 3. Execute all three, in any order, or paste them one after another.
-do
-local env = (getgenv and getgenv()) or shared
-env.OrientM11Part2 = [====[
 connect(player.CharacterAdded, watchDeath)
 if player.Character then task.spawn(watchDeath, player.Character) end
 
@@ -1236,6 +1202,39 @@ connect(RunService.Heartbeat, function(dt)
 		r.AssemblyLinearVelocity = (move + Vector3.new(0, lift, 0)) * flyValue.n
 	end
 end)
+]====]
+
+local function say(text)
+	print("[Orient] " .. text)
+	pcall(function()
+		game:GetService("StarterGui"):SetCore("SendNotification", { Title = "Orient", Text = text, Duration = 5 })
+	end)
+end
+
+local missing = {}
+for i = 1, 3 do
+	if not env["OrientM12Part" .. i] then table.insert(missing, i) end
+end
+if #missing > 0 then
+	say("Part 1 ready. Still needed: " .. table.concat(missing, ", "))
+else
+	local source = env.OrientM12Part1 .. env.OrientM12Part2 .. env.OrientM12Part3
+	pcall(function()
+		if not isfolder("Orient") then makefolder("Orient") end
+		writefile("Orient/OrientHub.lua", source)
+	end)
+	local run, problem = loadstring(source)
+	if not run then
+		say("Could not join the parts, copy them again. " .. tostring(problem))
+	else
+		run()
+	end
+end
+end
+-- Orient, part 2 of 3. Execute all three, in any order, or paste them one after another.
+do
+local env = (getgenv and getgenv()) or shared
+env.OrientM12Part2 = [====[
 
 connect(UIS.JumpRequest, function()
 	local _, h = body()
@@ -2713,6 +2712,18 @@ task.spawn(function()
 		mark.anchor:Destroy()
 	end
 end)
+end)()
+
+;(function()
+-- Games with their own tab. Anywhere else this list is shown instead.
+local GAMES = {
+	{ id = 142823291, name = "Murder Mystery 2", about = "Role ESP, murderer warning, gun ESP and grab, coin collector, escape murderer" },
+	{ id = 126509999114328, name = "99 Nights in the Forest", about = "Auto campfire, eat, scrap, chests, auras, bring, ESP, retreat. Join a match, not the lobby." },
+	{ id = 107778070777162, name = "Steal An Egg", about = "Auto upgrades and hatch, instant steal button, walk home, egg ESP, rare alert" },
+}
+for _, entry in ipairs(GAMES) do
+	if game.PlaceId == entry.id then return end
+end
 ]====]
 
 local function say(text)
@@ -2724,12 +2735,12 @@ end
 
 local missing = {}
 for i = 1, 3 do
-	if not env["OrientM11Part" .. i] then table.insert(missing, i) end
+	if not env["OrientM12Part" .. i] then table.insert(missing, i) end
 end
 if #missing > 0 then
 	say("Part 2 ready. Still needed: " .. table.concat(missing, ", "))
 else
-	local source = env.OrientM11Part1 .. env.OrientM11Part2 .. env.OrientM11Part3
+	local source = env.OrientM12Part1 .. env.OrientM12Part2 .. env.OrientM12Part3
 	pcall(function()
 		if not isfolder("Orient") then makefolder("Orient") end
 		writefile("Orient/OrientHub.lua", source)
@@ -2745,19 +2756,7 @@ end
 -- Orient, part 3 of 3. Execute all three, in any order, or paste them one after another.
 do
 local env = (getgenv and getgenv()) or shared
-env.OrientM11Part3 = [====[
-end)()
-
-;(function()
--- Games with their own tab. Anywhere else this list is shown instead.
-local GAMES = {
-	{ id = 142823291, name = "Murder Mystery 2", about = "Role ESP, murderer warning, gun ESP and grab, coin collector, escape murderer" },
-	{ id = 126509999114328, name = "99 Nights in the Forest", about = "Auto campfire, eat, scrap, chests, auras, bring, ESP, retreat. Join a match, not the lobby." },
-	{ id = 107778070777162, name = "Steal An Egg", about = "Auto upgrades and hatch, instant steal button, walk home, egg ESP, rare alert" },
-}
-for _, entry in ipairs(GAMES) do
-	if game.PlaceId == entry.id then return end
-end
+env.OrientM12Part3 = [====[
 addTab("Specific")
 section("GAMES WITH THEIR OWN TAB")
 for _, entry in ipairs(GAMES) do
@@ -2899,13 +2898,38 @@ page = tabs.Misc.page
 section("SOUND")
 local sounds = toggle("Sound effects")
 local effectVolume = value("Effect volume", 5, 0, 10)
-playSfx = function(name)
+local lastOther = 0
+local function emit(name)
 	local sound = effects[name]
 	if not sound or not sounds.on then return end
 	sound.Volume = effectVolume.n / 10
-	sound.TimePosition = 0
-	sound:Play()
+	-- A fresh local copy each time, so fast taps never cut each other off.
+	SoundService:PlayLocalSound(sound)
 end
+playSfx = function(name)
+	if name ~= "click" then
+		lastOther = os.clock()
+		emit(name)
+		return
+	end
+	-- A button that also switches or opens something keeps only that sound.
+	task.defer(function()
+		if os.clock() - lastOther > 0.05 then emit("click") end
+	end)
+end
+local function hook(object)
+	if object:IsA("GuiButton") then
+		connect(object.Activated, function() playSfx("click") end)
+	end
+end
+for _, object in ipairs(gui:GetDescendants()) do hook(object) end
+connect(gui.DescendantAdded, hook)
+-- Loaded up front so the very first tap is not silent.
+pcall(function()
+	local list = {}
+	for _, sound in pairs(effects) do table.insert(list, sound) end
+	game:GetService("ContentProvider"):PreloadAsync(list)
+end)
 
 local music = new("Sound", { Name = "Music", Volume = 0.5 }, holder)
 local volume, loop, current
@@ -3276,11 +3300,10 @@ end
 
 -- WHAT'S NEW
 do
-	local VERSION = "3.3"
+	local VERSION = "3.4"
 	local NEWS = table.concat({
-		"- Graf tab: FPS, ping, CPU, memory and more",
-		"- 5 built-in songs",
-		"- New click sounds",
+		"- Every button clicks now",
+		"- Fast taps no longer go silent",
 		"- Your saved configs are kept",
 	}, "\n")
 	local popup
@@ -3346,7 +3369,7 @@ playSfx("intro")
 playIntro(function()
 	if not gui.Parent then return end
 	setOpen(true)
-	notify("Orient 3.3 loaded")
+	notify("Orient 3.4 loaded")
 end)
 if settings.autoExecute then autoExecute.set(true) end
 if type(settings.autoload) == "string" then
@@ -3366,12 +3389,12 @@ end
 
 local missing = {}
 for i = 1, 3 do
-	if not env["OrientM11Part" .. i] then table.insert(missing, i) end
+	if not env["OrientM12Part" .. i] then table.insert(missing, i) end
 end
 if #missing > 0 then
 	say("Part 3 ready. Still needed: " .. table.concat(missing, ", "))
 else
-	local source = env.OrientM11Part1 .. env.OrientM11Part2 .. env.OrientM11Part3
+	local source = env.OrientM12Part1 .. env.OrientM12Part2 .. env.OrientM12Part3
 	pcall(function()
 		if not isfolder("Orient") then makefolder("Orient") end
 		writefile("Orient/OrientHub.lua", source)
