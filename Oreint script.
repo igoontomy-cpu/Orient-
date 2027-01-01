@@ -1,7 +1,7 @@
 -- Orient, part 1 of 4. Execute all four, in any order, or paste them one after another.
 do
 local env = (getgenv and getgenv()) or shared
-env.OrientM13Part1 = [====[
+env.OrientM14Part1 = [====[
 print("[Orient] starting")
 if not game:IsLoaded() then game.Loaded:Wait() end
 local Players = game:GetService("Players")
@@ -981,12 +981,12 @@ end
 
 local missing = {}
 for i = 1, 4 do
-	if not env["OrientM13Part" .. i] then table.insert(missing, i) end
+	if not env["OrientM14Part" .. i] then table.insert(missing, i) end
 end
 if #missing > 0 then
 	say("Part 1 ready. Still needed: " .. table.concat(missing, ", "))
 else
-	local source = env.OrientM13Part1 .. env.OrientM13Part2 .. env.OrientM13Part3 .. env.OrientM13Part4
+	local source = env.OrientM14Part1 .. env.OrientM14Part2 .. env.OrientM14Part3 .. env.OrientM14Part4
 	pcall(function()
 		if not isfolder("Orient") then makefolder("Orient") end
 		writefile("Orient/OrientHub.lua", source)
@@ -1002,7 +1002,7 @@ end
 -- Orient, part 2 of 4. Execute all four, in any order, or paste them one after another.
 do
 local env = (getgenv and getgenv()) or shared
-env.OrientM13Part2 = [====[
+env.OrientM14Part2 = [====[
 connect(RunService.Stepped, function()
 	if not antiFling.on then return end
 	for _, p in ipairs(Players:GetPlayers()) do
@@ -2352,12 +2352,12 @@ end
 
 local missing = {}
 for i = 1, 4 do
-	if not env["OrientM13Part" .. i] then table.insert(missing, i) end
+	if not env["OrientM14Part" .. i] then table.insert(missing, i) end
 end
 if #missing > 0 then
 	say("Part 2 ready. Still needed: " .. table.concat(missing, ", "))
 else
-	local source = env.OrientM13Part1 .. env.OrientM13Part2 .. env.OrientM13Part3 .. env.OrientM13Part4
+	local source = env.OrientM14Part1 .. env.OrientM14Part2 .. env.OrientM14Part3 .. env.OrientM14Part4
 	pcall(function()
 		if not isfolder("Orient") then makefolder("Orient") end
 		writefile("Orient/OrientHub.lua", source)
@@ -2373,7 +2373,7 @@ end
 -- Orient, part 3 of 4. Execute all four, in any order, or paste them one after another.
 do
 local env = (getgenv and getgenv()) or shared
-env.OrientM13Part3 = [====[
+env.OrientM14Part3 = [====[
 local function openChest()
 	local _, _, root = body()
 	local chest = root and nearest(root.Position, isChest)
@@ -2907,12 +2907,12 @@ end
 
 local missing = {}
 for i = 1, 4 do
-	if not env["OrientM13Part" .. i] then table.insert(missing, i) end
+	if not env["OrientM14Part" .. i] then table.insert(missing, i) end
 end
 if #missing > 0 then
 	say("Part 3 ready. Still needed: " .. table.concat(missing, ", "))
 else
-	local source = env.OrientM13Part1 .. env.OrientM13Part2 .. env.OrientM13Part3 .. env.OrientM13Part4
+	local source = env.OrientM14Part1 .. env.OrientM14Part2 .. env.OrientM14Part3 .. env.OrientM14Part4
 	pcall(function()
 		if not isfolder("Orient") then makefolder("Orient") end
 		writefile("Orient/OrientHub.lua", source)
@@ -2928,7 +2928,7 @@ end
 -- Orient, part 4 of 4. Execute all four, in any order, or paste them one after another.
 do
 local env = (getgenv and getgenv()) or shared
-env.OrientM13Part4 = [====[
+env.OrientM14Part4 = [====[
 
 local holder = new("Folder", { Name = "OrientSounds" }, SoundService)
 local effects = {}
@@ -3348,12 +3348,10 @@ end
 
 -- WHAT'S NEW
 do
-	local VERSION = "4.0"
+	local VERSION = "4.1"
 	local NEWS = table.concat({
-		"- New look with tabs on the side",
-		"- Search box finds any feature",
-		"- 5 color themes (Misc tab)",
-		"- Stretch screen and my trail (View tab)",
+		"- Places tab lists everyone in the server",
+		"- Tap a name to teleport to them",
 	}, "\n")
 	local popup
 	local function showNews()
@@ -3412,6 +3410,47 @@ local function playIntro(done)
 	task.delay(2.4, done)
 	task.delay(2.8, function() intro:Destroy() end)
 end
+
+-- PLAYER LIST: everyone in this server, tap a name to teleport to them.
+;(function()
+	page = tabs.Places.page
+	section("PLAYERS IN THIS SERVER (tap to teleport)")
+	local list = page
+	local rows = {}
+	local function goTo(target)
+		local _, _, mine = body()
+		local theirs = target.Character and target.Character:FindFirstChild("HumanoidRootPart")
+		if not mine then notify("Wait until you respawn") return end
+		if not theirs then notify(target.DisplayName .. " is not loaded right now") return end
+		player.Character:PivotTo(theirs.CFrame * CFrame.new(0, 0, 3))
+		mine.AssemblyLinearVelocity = Vector3.new()
+		notify("Teleported to " .. target.DisplayName)
+	end
+	local function rebuild(leaving)
+		for _, b in ipairs(rows) do b:Destroy() end
+		rows = {}
+		local others = {}
+		for _, p in ipairs(Players:GetPlayers()) do
+			if p ~= player and p ~= leaving then table.insert(others, p) end
+		end
+		table.sort(others, function(a, b) return string.lower(a.DisplayName) < string.lower(b.DisplayName) end)
+		local previous = page
+		page = list
+		for _, p in ipairs(others) do
+			local text = p.DisplayName
+			if p.Name ~= p.DisplayName then text = text .. " (@" .. p.Name .. ")" end
+			local b = row("TextButton", { Text = text })
+			b.TextTruncate = Enum.TextTruncate.AtEnd
+			b.Activated:Connect(function() goTo(p) end)
+			table.insert(rows, b)
+		end
+		if #others == 0 then table.insert(rows, row("TextLabel", { Text = "Nobody else is here" })) end
+		page = previous
+	end
+	rebuild()
+	connect(Players.PlayerAdded, function() rebuild() end)
+	connect(Players.PlayerRemoving, function(p) rebuild(p) end)
+end)()
 
 -- LOOKS: stretched screen and a trail, both only on your own screen.
 ;(function()
@@ -3545,7 +3584,7 @@ playSfx("intro")
 playIntro(function()
 	if not gui.Parent then return end
 	setOpen(true)
-	notify("Orient 4.0 loaded")
+	notify("Orient 4.1 loaded")
 end)
 if settings.autoExecute then autoExecute.set(true) end
 if type(settings.autoload) == "string" then
@@ -3565,12 +3604,12 @@ end
 
 local missing = {}
 for i = 1, 4 do
-	if not env["OrientM13Part" .. i] then table.insert(missing, i) end
+	if not env["OrientM14Part" .. i] then table.insert(missing, i) end
 end
 if #missing > 0 then
 	say("Part 4 ready. Still needed: " .. table.concat(missing, ", "))
 else
-	local source = env.OrientM13Part1 .. env.OrientM13Part2 .. env.OrientM13Part3 .. env.OrientM13Part4
+	local source = env.OrientM14Part1 .. env.OrientM14Part2 .. env.OrientM14Part3 .. env.OrientM14Part4
 	pcall(function()
 		if not isfolder("Orient") then makefolder("Orient") end
 		writefile("Orient/OrientHub.lua", source)
