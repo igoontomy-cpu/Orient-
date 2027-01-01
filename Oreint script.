@@ -1,7 +1,7 @@
--- Orient, part 1 of 3. Execute all three, in any order, or paste them one after another.
+-- Orient, part 1 of 4. Execute all four, in any order, or paste them one after another.
 do
 local env = (getgenv and getgenv()) or shared
-env.OrientM12Part1 = [====[
+env.OrientM13Part1 = [====[
 print("[Orient] starting")
 if not game:IsLoaded() then game.Loaded:Wait() end
 local Players = game:GetService("Players")
@@ -120,7 +120,8 @@ local function addLogo(holder, size, position)
 	return new("TextLabel", props, holder)
 end
 
-local W, H = 560, 316
+local W, H = 610, 316
+local TAB_STEP = 23.6
 local window = new("Frame", {
 	AnchorPoint = Vector2.new(0.5, 0.5), Position = UDim2.fromScale(0.5, 0.52),
 	Size = UDim2.fromOffset(W, H), BackgroundColor3 = BG, BackgroundTransparency = 0.08, Active = true, ClipsDescendants = true,
@@ -195,9 +196,20 @@ openerScale = new("UIScale", {}, opener)
 addLogo(opener, 34, UDim2.fromOffset(6, 6))
 connect(opener.Activated, function() setOpen(true) end)
 
-local tabBar = new("Frame", { Position = UDim2.fromOffset(104, 8), Size = UDim2.fromOffset(378, 32), BackgroundColor3 = CARD }, tabLayer)
+do
+	-- Soft accent glow behind the top bar and a thin line under it.
+	local glow = new("Frame", { Size = UDim2.new(1, 0, 0, 46), BackgroundColor3 = ACCENT, BorderSizePixel = 0 }, bodyLayer)
+	new("UIGradient", { Rotation = 90, Transparency = NumberSequence.new(0.78, 1) }, glow)
+	local line = new("Frame", { Position = UDim2.fromOffset(112, 45), Size = UDim2.new(1, -124, 0, 1), BackgroundColor3 = ACCENT, BorderSizePixel = 0 }, bodyLayer)
+	new("UIGradient", { Transparency = NumberSequence.new(0, 1) }, line)
+end
+local title = new("TextLabel", {
+	Position = UDim2.fromOffset(116, 8), Size = UDim2.fromOffset(170, 32), BackgroundTransparency = 1,
+	Font = Enum.Font.GothamBold, TextSize = 18, TextColor3 = TEXT, TextXAlignment = Enum.TextXAlignment.Left, Text = "",
+}, topLayer)
+local tabBar = new("Frame", { Position = UDim2.fromOffset(8, 48), Size = UDim2.fromOffset(96, 262), BackgroundColor3 = CARD, BackgroundTransparency = 0.25 }, tabLayer)
 round(tabBar, 10)
-local indicator = new("Frame", { Position = UDim2.fromOffset(2, 2), Size = UDim2.fromOffset(33, 28), BackgroundColor3 = ACCENT, BorderSizePixel = 0 }, tabBar)
+local indicator = new("Frame", { Position = UDim2.fromOffset(2, 2), Size = UDim2.fromOffset(92, 22), BackgroundColor3 = ACCENT, BorderSizePixel = 0 }, tabBar)
 round(indicator, 8)
 
 local function corner(text, x, color)
@@ -209,11 +221,11 @@ local function corner(text, x, color)
 	new("UIStroke", { Color = ACCENT, Thickness = 1.5, ApplyStrokeMode = Enum.ApplyStrokeMode.Border }, b)
 	return b
 end
-connect(corner("[ ]", 488, TEXT).Activated, function()
+connect(corner("[ ]", 538, TEXT).Activated, function()
 	sizeStep = sizeStep % #SIZES + 1
 	tween(scale, { Scale = fitted * SIZES[sizeStep] }, 0.35)
 end)
-connect(corner("X", 522, Color3.fromRGB(255, 90, 110)).Activated, function() setOpen(false) end)
+connect(corner("X", 572, Color3.fromRGB(255, 90, 110)).Activated, function() setOpen(false) end)
 
 local tabs, tabCount = {}, 0
 local currentName, switchCount = nil, 0
@@ -228,25 +240,25 @@ local function showTab(name)
 		if n ~= name and t ~= previous then t.page.Visible = false end
 	end
 	target.page.Visible = true
-	local x = 2 + target.index * 34
+	if previous then previous.page.Visible = false end
+	title.Text = name
+	local y = 2 + target.index * TAB_STEP
 	if not previous then
-		indicator.Position = UDim2.fromOffset(x, 2)
-		target.page.Position = UDim2.fromOffset(10, 52)
+		indicator.Position = UDim2.fromOffset(2, y)
+		target.page.Position = UDim2.fromOffset(112, 48)
 		return
 	end
-	local direction = target.index > previous.index and 1 or -1
-	target.page.Position = UDim2.fromOffset(10 + W * direction, 52)
-	tween(target.page, { Position = UDim2.fromOffset(10, 52) }, 0.45)
-	tween(previous.page, { Position = UDim2.fromOffset(10 - W * direction, 52) }, 0.45)
-	local from = 2 + previous.index * 34
-	tween(indicator, { Position = UDim2.fromOffset(math.min(from, x), 2), Size = UDim2.fromOffset(math.abs(x - from) + 33, 28) }, 0.16)
+	target.page.Position = UDim2.fromOffset(160, 48)
+	tween(target.page, { Position = UDim2.fromOffset(112, 48) }, 0.4)
+	title.TextTransparency = 1
+	tween(title, { TextTransparency = 0 }, 0.35)
+	-- The marker stretches toward the new tab, then snaps to size.
+	local from = 2 + previous.index * TAB_STEP
+	tween(indicator, { Position = UDim2.fromOffset(2, math.min(from, y)), Size = UDim2.fromOffset(92, math.abs(y - from) + 22) }, 0.16)
 	task.delay(0.14, function()
 		if ticket == switchCount then
-			tween(indicator, { Position = UDim2.fromOffset(x, 2), Size = UDim2.fromOffset(33, 28) }, 0.3)
+			tween(indicator, { Position = UDim2.fromOffset(2, y), Size = UDim2.fromOffset(92, 22) }, 0.3)
 		end
-	end)
-	task.delay(0.45, function()
-		if ticket == switchCount then previous.page.Visible = false end
 	end)
 end
 
@@ -255,11 +267,11 @@ local function addTab(name)
 	local index = tabCount
 	tabCount = tabCount + 1
 	local button = new("TextButton", {
-		Position = UDim2.fromOffset(2 + index * 34, 2), Size = UDim2.fromOffset(33, 28), BackgroundTransparency = 1,
-		Font = Enum.Font.GothamMedium, TextSize = 8, TextColor3 = TEXT, Text = name, ZIndex = 2,
+		Position = UDim2.fromOffset(2, 2 + index * TAB_STEP), Size = UDim2.fromOffset(92, 22), BackgroundTransparency = 1,
+		Font = Enum.Font.GothamMedium, TextSize = 12, TextColor3 = TEXT, Text = name, ZIndex = 2,
 	}, tabBar)
 	page = new("ScrollingFrame", {
-		Position = UDim2.fromOffset(10, 52), Size = UDim2.new(1, -20, 1, -60), BackgroundTransparency = 1,
+		Position = UDim2.fromOffset(112, 48), Size = UDim2.new(1, -118, 1, -56), BackgroundTransparency = 1,
 		BorderSizePixel = 0, ScrollBarThickness = 4, CanvasSize = UDim2.new(), AutomaticCanvasSize = Enum.AutomaticSize.Y, Visible = false,
 	}, bodyLayer)
 	new("UIListLayout", { Padding = UDim.new(0, 8), SortOrder = Enum.SortOrder.LayoutOrder }, page)
@@ -273,10 +285,12 @@ local function section(title)
 	local tab = page:FindFirstAncestorWhichIsA("ScrollingFrame") or page
 	local box = new("Frame", { Size = UDim2.new(1, -8, 0, 0), AutomaticSize = Enum.AutomaticSize.Y, BackgroundTransparency = 1, LayoutOrder = order }, tab)
 	new("UIListLayout", { Padding = UDim.new(0, 6), SortOrder = Enum.SortOrder.LayoutOrder }, box)
-	new("TextLabel", {
+	local heading = new("TextLabel", {
 		Size = UDim2.new(1, 0, 0, 16), BackgroundTransparency = 1, Font = Enum.Font.GothamBold, TextSize = 11,
 		TextColor3 = ACCENT, TextXAlignment = Enum.TextXAlignment.Left, Text = title,
 	}, box)
+	new("UIPadding", { PaddingLeft = UDim.new(0, 10) }, heading)
+	round(new("Frame", { Position = UDim2.new(0, -8, 0, 2), Size = UDim2.fromOffset(3, 12), BackgroundColor3 = ACCENT, BorderSizePixel = 0 }, heading), 2)
 	local grid = new("Frame", { Size = UDim2.new(1, 0, 0, 0), AutomaticSize = Enum.AutomaticSize.Y, BackgroundTransparency = 1, LayoutOrder = 1 }, box)
 	new("UIGridLayout", { CellSize = UDim2.new(0.5, -3, 0, 42), CellPadding = UDim2.fromOffset(6, 6), SortOrder = Enum.SortOrder.LayoutOrder }, grid)
 	page = grid
@@ -296,6 +310,7 @@ local function row(class, props, height)
 	local o = new(class, props, page)
 	o:SetAttribute("Label", label)
 	round(o)
+	new("UIStroke", { Color = TEXT, Transparency = 0.88, ApplyStrokeMode = Enum.ApplyStrokeMode.Border }, o)
 	if class == "TextButton" then
 		o.AutoButtonColor = false
 		o.MouseEnter:Connect(function() tween(o, { BackgroundColor3 = Color3.fromRGB(52, 32, 36) }) end)
@@ -320,7 +335,7 @@ local function toggle(name, onEnable, onDisable)
 	local b = row("TextButton", { Text = "", Label = name })
 	new("TextLabel", {
 		Position = UDim2.fromOffset(12, 0), Size = UDim2.new(1, -70, 1, 0), BackgroundTransparency = 1,
-		Font = Enum.Font.GothamMedium, TextSize = 13, TextColor3 = TEXT, TextXAlignment = Enum.TextXAlignment.Left, Text = name,
+		Font = Enum.Font.GothamMedium, TextSize = 12, TextColor3 = TEXT, TextXAlignment = Enum.TextXAlignment.Left, Text = name, TextWrapped = true,
 	}, b)
 	local track = new("Frame", { Position = UDim2.new(1, -50, 0.5, -10), Size = UDim2.fromOffset(40, 20), BackgroundColor3 = BG }, b)
 	round(track, 10)
@@ -451,17 +466,17 @@ local speedValue, speed = vertical("Speed", 50, 0, 500, 144, function()
 	if h then restore(h, "WalkSpeed") end
 end)
 
-local welcome = panel(219, 1, 317, 70)
+local welcome = panel(219, 1, 267, 70)
 local avatar = new("ImageLabel", { Position = UDim2.fromOffset(10, 9), Size = UDim2.fromOffset(52, 52), BackgroundColor3 = BG }, welcome)
 round(avatar, 10)
 task.spawn(function()
 	local ok, image = pcall(Players.GetUserThumbnailAsync, Players, player.UserId, Enum.ThumbnailType.HeadShot, Enum.ThumbnailSize.Size100x100)
 	if ok then avatar.Image = image end
 end)
-new("TextLabel", { Position = UDim2.fromOffset(72, 14), Size = UDim2.fromOffset(230, 16), BackgroundTransparency = 1, Font = Enum.Font.Gotham, TextSize = 12, TextColor3 = TEXT, TextXAlignment = Enum.TextXAlignment.Left, Text = "Welcome" }, welcome)
-new("TextLabel", { Position = UDim2.fromOffset(72, 32), Size = UDim2.fromOffset(230, 26), BackgroundTransparency = 1, Font = Enum.Font.GothamBold, TextSize = 21, TextColor3 = TEXT, TextXAlignment = Enum.TextXAlignment.Left, TextTruncate = Enum.TextTruncate.AtEnd, Text = player.DisplayName }, welcome)
+new("TextLabel", { Position = UDim2.fromOffset(72, 14), Size = UDim2.fromOffset(185, 16), BackgroundTransparency = 1, Font = Enum.Font.Gotham, TextSize = 12, TextColor3 = TEXT, TextXAlignment = Enum.TextXAlignment.Left, Text = "Welcome" }, welcome)
+new("TextLabel", { Position = UDim2.fromOffset(72, 32), Size = UDim2.fromOffset(185, 26), BackgroundTransparency = 1, Font = Enum.Font.GothamBold, TextSize = 21, TextColor3 = TEXT, TextXAlignment = Enum.TextXAlignment.Left, TextTruncate = Enum.TextTruncate.AtEnd, Text = player.DisplayName }, welcome)
 
-local quick = new("Frame", { Position = UDim2.fromOffset(219, 79), Size = UDim2.fromOffset(327, 174), BackgroundTransparency = 1 }, homePage)
+local quick = new("Frame", { Position = UDim2.fromOffset(219, 79), Size = UDim2.fromOffset(277, 174), BackgroundTransparency = 1 }, homePage)
 new("UIListLayout", { Padding = UDim.new(0, 6), SortOrder = Enum.SortOrder.LayoutOrder }, quick)
 page = quick
 local freeCam = toggle("Free cam", function() startFreeCam() end, function() stopFreeCam() end)
@@ -955,6 +970,39 @@ stopAntiFling = function()
 	for part in pairs(ghosted) do part.CanCollide = true end
 	ghosted = {}
 end
+]====]
+
+local function say(text)
+	print("[Orient] " .. text)
+	pcall(function()
+		game:GetService("StarterGui"):SetCore("SendNotification", { Title = "Orient", Text = text, Duration = 5 })
+	end)
+end
+
+local missing = {}
+for i = 1, 4 do
+	if not env["OrientM13Part" .. i] then table.insert(missing, i) end
+end
+if #missing > 0 then
+	say("Part 1 ready. Still needed: " .. table.concat(missing, ", "))
+else
+	local source = env.OrientM13Part1 .. env.OrientM13Part2 .. env.OrientM13Part3 .. env.OrientM13Part4
+	pcall(function()
+		if not isfolder("Orient") then makefolder("Orient") end
+		writefile("Orient/OrientHub.lua", source)
+	end)
+	local run, problem = loadstring(source)
+	if not run then
+		say("Could not join the parts, copy them again. " .. tostring(problem))
+	else
+		run()
+	end
+end
+end
+-- Orient, part 2 of 4. Execute all four, in any order, or paste them one after another.
+do
+local env = (getgenv and getgenv()) or shared
+env.OrientM13Part2 = [====[
 connect(RunService.Stepped, function()
 	if not antiFling.on then return end
 	for _, p in ipairs(Players:GetPlayers()) do
@@ -1202,39 +1250,6 @@ connect(RunService.Heartbeat, function(dt)
 		r.AssemblyLinearVelocity = (move + Vector3.new(0, lift, 0)) * flyValue.n
 	end
 end)
-]====]
-
-local function say(text)
-	print("[Orient] " .. text)
-	pcall(function()
-		game:GetService("StarterGui"):SetCore("SendNotification", { Title = "Orient", Text = text, Duration = 5 })
-	end)
-end
-
-local missing = {}
-for i = 1, 3 do
-	if not env["OrientM12Part" .. i] then table.insert(missing, i) end
-end
-if #missing > 0 then
-	say("Part 1 ready. Still needed: " .. table.concat(missing, ", "))
-else
-	local source = env.OrientM12Part1 .. env.OrientM12Part2 .. env.OrientM12Part3
-	pcall(function()
-		if not isfolder("Orient") then makefolder("Orient") end
-		writefile("Orient/OrientHub.lua", source)
-	end)
-	local run, problem = loadstring(source)
-	if not run then
-		say("Could not join the parts, copy them again. " .. tostring(problem))
-	else
-		run()
-	end
-end
-end
--- Orient, part 2 of 3. Execute all three, in any order, or paste them one after another.
-do
-local env = (getgenv and getgenv()) or shared
-env.OrientM12Part2 = [====[
 
 connect(UIS.JumpRequest, function()
 	local _, h = body()
@@ -2326,6 +2341,39 @@ local function eat()
 	end)
 	return true
 end
+]====]
+
+local function say(text)
+	print("[Orient] " .. text)
+	pcall(function()
+		game:GetService("StarterGui"):SetCore("SendNotification", { Title = "Orient", Text = text, Duration = 5 })
+	end)
+end
+
+local missing = {}
+for i = 1, 4 do
+	if not env["OrientM13Part" .. i] then table.insert(missing, i) end
+end
+if #missing > 0 then
+	say("Part 2 ready. Still needed: " .. table.concat(missing, ", "))
+else
+	local source = env.OrientM13Part1 .. env.OrientM13Part2 .. env.OrientM13Part3 .. env.OrientM13Part4
+	pcall(function()
+		if not isfolder("Orient") then makefolder("Orient") end
+		writefile("Orient/OrientHub.lua", source)
+	end)
+	local run, problem = loadstring(source)
+	if not run then
+		say("Could not join the parts, copy them again. " .. tostring(problem))
+	else
+		run()
+	end
+end
+end
+-- Orient, part 3 of 4. Execute all four, in any order, or paste them one after another.
+do
+local env = (getgenv and getgenv()) or shared
+env.OrientM13Part3 = [====[
 local function openChest()
 	local _, _, root = body()
 	local chest = root and nearest(root.Position, isChest)
@@ -2724,39 +2772,6 @@ local GAMES = {
 for _, entry in ipairs(GAMES) do
 	if game.PlaceId == entry.id then return end
 end
-]====]
-
-local function say(text)
-	print("[Orient] " .. text)
-	pcall(function()
-		game:GetService("StarterGui"):SetCore("SendNotification", { Title = "Orient", Text = text, Duration = 5 })
-	end)
-end
-
-local missing = {}
-for i = 1, 3 do
-	if not env["OrientM12Part" .. i] then table.insert(missing, i) end
-end
-if #missing > 0 then
-	say("Part 2 ready. Still needed: " .. table.concat(missing, ", "))
-else
-	local source = env.OrientM12Part1 .. env.OrientM12Part2 .. env.OrientM12Part3
-	pcall(function()
-		if not isfolder("Orient") then makefolder("Orient") end
-		writefile("Orient/OrientHub.lua", source)
-	end)
-	local run, problem = loadstring(source)
-	if not run then
-		say("Could not join the parts, copy them again. " .. tostring(problem))
-	else
-		run()
-	end
-end
-end
--- Orient, part 3 of 3. Execute all three, in any order, or paste them one after another.
-do
-local env = (getgenv and getgenv()) or shared
-env.OrientM12Part3 = [====[
 addTab("Specific")
 section("GAMES WITH THEIR OWN TAB")
 for _, entry in ipairs(GAMES) do
@@ -2881,6 +2896,39 @@ pcall(function()
 	if not isfolder("Orient") then makefolder("Orient") end
 	if not isfolder(FOLDER) then makefolder(FOLDER) end
 end)
+]====]
+
+local function say(text)
+	print("[Orient] " .. text)
+	pcall(function()
+		game:GetService("StarterGui"):SetCore("SendNotification", { Title = "Orient", Text = text, Duration = 5 })
+	end)
+end
+
+local missing = {}
+for i = 1, 4 do
+	if not env["OrientM13Part" .. i] then table.insert(missing, i) end
+end
+if #missing > 0 then
+	say("Part 3 ready. Still needed: " .. table.concat(missing, ", "))
+else
+	local source = env.OrientM13Part1 .. env.OrientM13Part2 .. env.OrientM13Part3 .. env.OrientM13Part4
+	pcall(function()
+		if not isfolder("Orient") then makefolder("Orient") end
+		writefile("Orient/OrientHub.lua", source)
+	end)
+	local run, problem = loadstring(source)
+	if not run then
+		say("Could not join the parts, copy them again. " .. tostring(problem))
+	else
+		run()
+	end
+end
+end
+-- Orient, part 4 of 4. Execute all four, in any order, or paste them one after another.
+do
+local env = (getgenv and getgenv()) or shared
+env.OrientM13Part4 = [====[
 
 local holder = new("Folder", { Name = "OrientSounds" }, SoundService)
 local effects = {}
@@ -3300,11 +3348,12 @@ end
 
 -- WHAT'S NEW
 do
-	local VERSION = "3.4"
+	local VERSION = "4.0"
 	local NEWS = table.concat({
-		"- Every button clicks now",
-		"- Fast taps no longer go silent",
-		"- Your saved configs are kept",
+		"- New look with tabs on the side",
+		"- Search box finds any feature",
+		"- 5 color themes (Misc tab)",
+		"- Stretch screen and my trail (View tab)",
 	}, "\n")
 	local popup
 	local function showNews()
@@ -3364,12 +3413,139 @@ local function playIntro(done)
 	task.delay(2.8, function() intro:Destroy() end)
 end
 
+-- LOOKS: stretched screen and a trail, both only on your own screen.
+;(function()
+	page = tabs.View.page
+	section("STYLE")
+	local amount = value("Stretch amount", 75, 50, 100)
+	local function unstretch() RunService:UnbindFromRenderStep("OrientStretch") end
+	local stretch = toggle("Stretch screen", function()
+		RunService:BindToRenderStep("OrientStretch", Enum.RenderPriority.Camera.Value + 1, function()
+			local camera = workspace.CurrentCamera
+			camera.CFrame = camera.CFrame * CFrame.new(0, 0, 0, 1, 0, 0, 0, amount.n / 100, 0, 0, 0, 1)
+		end)
+	end, unstretch)
+	connect(gui.Destroying, unstretch)
+
+	local parts = {}
+	local function clear()
+		for _, part in ipairs(parts) do part:Destroy() end
+		parts = {}
+	end
+	local trail = toggle("My trail", nil, clear)
+	connect(RunService.Heartbeat, function()
+		if not trail.on then return end
+		local _, _, root = body()
+		if not root or (parts[1] and parts[1].Parent == root) then return end
+		clear()
+		local top = new("Attachment", { Position = Vector3.new(0, 1, 0) }, root)
+		local bottom = new("Attachment", { Position = Vector3.new(0, -1, 0) }, root)
+		local streak = new("Trail", { Attachment0 = top, Attachment1 = bottom, Lifetime = 0.6, Color = ColorSequence.new(ACCENT), Transparency = NumberSequence.new(0, 1) }, root)
+		parts = { top, bottom, streak }
+	end)
+	connect(gui.Destroying, clear)
+end)()
+
+-- THEMES: repaint everything that uses the accent color.
+;(function()
+	local THEMES = {
+		{ "Red", Color3.fromRGB(230, 28, 38) }, { "Blue", Color3.fromRGB(45, 125, 255) }, { "Purple", Color3.fromRGB(150, 75, 235) },
+		{ "Green", Color3.fromRGB(30, 170, 90) }, { "Gold", Color3.fromRGB(205, 145, 20) },
+	}
+	local function paint(color)
+		local old = ACCENT
+		for _, o in ipairs(gui:GetDescendants()) do
+			if o:IsA("UIStroke") then
+				if o.Color == old then o.Color = color end
+			elseif o:IsA("Frame") or o:IsA("TextLabel") or o:IsA("TextButton") or o:IsA("TextBox") or o:IsA("ScrollingFrame") or o:IsA("ImageLabel") then
+				if o.BackgroundColor3 == old then o.BackgroundColor3 = color end
+				if (o:IsA("TextLabel") or o:IsA("TextButton")) and o.TextColor3 == old then o.TextColor3 = color end
+			end
+		end
+		ACCENT = color
+	end
+	page = tabs.Misc.page
+	section("COLOR THEME")
+	for _, theme in ipairs(THEMES) do
+		action(theme[1] .. " theme", function()
+			paint(theme[2])
+			settings.theme = theme[1]
+			writeJson(SETTINGS, settings)
+		end)
+	end
+	for _, theme in ipairs(THEMES) do
+		if settings.theme == theme[1] and theme[1] ~= "Red" then paint(theme[2]) end
+	end
+end)()
+
+-- SEARCH: type part of a feature name, tap the result to jump to it.
+;(function()
+	local box = new("TextBox", {
+		Position = UDim2.fromOffset(300, 8), Size = UDim2.fromOffset(230, 32), BackgroundColor3 = CARD, Font = Enum.Font.Gotham,
+		TextSize = 13, TextColor3 = TEXT, Text = "", PlaceholderText = "Search features", ClearTextOnFocus = false,
+	}, topLayer)
+	round(box)
+	new("UIStroke", { Color = ACCENT, Transparency = 0.5, ApplyStrokeMode = Enum.ApplyStrokeMode.Border }, box)
+	local list = new("Frame", {
+		Position = UDim2.fromOffset(300, 44), Size = UDim2.fromOffset(230, 0), AutomaticSize = Enum.AutomaticSize.Y,
+		BackgroundColor3 = BG, Active = true, Visible = false, ZIndex = 10,
+	}, topLayer)
+	round(list)
+	new("UIListLayout", { Padding = UDim.new(0, 2), SortOrder = Enum.SortOrder.LayoutOrder }, list)
+	local results = {}
+	local function find(query)
+		local found = {}
+		if query == "" then return found end
+		for tabName, tab in pairs(tabs) do
+			for _, o in ipairs(tab.page:GetDescendants()) do
+				local label = o:GetAttribute("Label")
+				if type(label) == "string" and label ~= "name" and not o:IsA("TextBox") and string.find(string.lower(label), query, 1, true) then
+					table.insert(found, { label = label, tab = tabName, row = o })
+				end
+			end
+		end
+		table.sort(found, function(a, b)
+			if a.label ~= b.label then return a.label < b.label end
+			return a.tab < b.tab
+		end)
+		return found
+	end
+	local function jump(hit)
+		box.Text = ""
+		list.Visible = false
+		showTab(hit.tab)
+		task.defer(function()
+			local view = tabs[hit.tab].page
+			local down = (hit.row.AbsolutePosition.Y - view.AbsolutePosition.Y) / math.max(scale.Scale, 0.1)
+			view.CanvasPosition = Vector2.new(0, math.max(0, view.CanvasPosition.Y + down - 30))
+			hit.row.BackgroundColor3 = ACCENT
+			tween(hit.row, { BackgroundColor3 = CARD }, 1.2)
+		end)
+	end
+	connect(box:GetPropertyChangedSignal("Text"), function()
+		for _, button in ipairs(results) do button:Destroy() end
+		results = {}
+		local found = find(string.lower(box.Text))
+		for i = 1, math.min(#found, 6) do
+			local hit = found[i]
+			local button = new("TextButton", {
+				Size = UDim2.new(1, 0, 0, 30), BackgroundColor3 = CARD, Font = Enum.Font.GothamMedium, TextSize = 12,
+				TextColor3 = TEXT, Text = hit.label .. "  (" .. hit.tab .. ")", LayoutOrder = i, ZIndex = 11, TextTruncate = Enum.TextTruncate.AtEnd,
+			}, list)
+			round(button, 6)
+			button.Activated:Connect(function() jump(hit) end)
+			results[i] = button
+		end
+		list.Visible = #results > 0
+	end)
+end)()
+
 showTab("Home")
 playSfx("intro")
 playIntro(function()
 	if not gui.Parent then return end
 	setOpen(true)
-	notify("Orient 3.4 loaded")
+	notify("Orient 4.0 loaded")
 end)
 if settings.autoExecute then autoExecute.set(true) end
 if type(settings.autoload) == "string" then
@@ -3388,13 +3564,13 @@ local function say(text)
 end
 
 local missing = {}
-for i = 1, 3 do
-	if not env["OrientM12Part" .. i] then table.insert(missing, i) end
+for i = 1, 4 do
+	if not env["OrientM13Part" .. i] then table.insert(missing, i) end
 end
 if #missing > 0 then
-	say("Part 3 ready. Still needed: " .. table.concat(missing, ", "))
+	say("Part 4 ready. Still needed: " .. table.concat(missing, ", "))
 else
-	local source = env.OrientM12Part1 .. env.OrientM12Part2 .. env.OrientM12Part3
+	local source = env.OrientM13Part1 .. env.OrientM13Part2 .. env.OrientM13Part3 .. env.OrientM13Part4
 	pcall(function()
 		if not isfolder("Orient") then makefolder("Orient") end
 		writefile("Orient/OrientHub.lua", source)
